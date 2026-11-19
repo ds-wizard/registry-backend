@@ -1,7 +1,7 @@
 # Registry Server
 
 [![User Guide](https://img.shields.io/badge/docs-User%20Guide-informational)](https://guide.ds-wizard.org)
-[![License](https://img.shields.io/github/license/ds-wizard/registry-server)](LICENSE.md)
+[![License](https://img.shields.io/github/license/ds-wizard/registry-backend)](LICENSE.md)
 
 *Registry Server is the registry of knowledge models, document templates and locales
 for Data Stewardship Wizard instances.*
