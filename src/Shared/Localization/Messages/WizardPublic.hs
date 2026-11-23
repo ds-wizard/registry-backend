@@ -105,6 +105,9 @@ _ERROR_SERVICE_DOCUMENT__TEMPLATE_OR_FORMAT_NOT_SET_UP =
 _ERROR_SERVICE_DOCUMENT__PROJECT_OR_FORMAT_NOT_SET_UP =
   LocaleRecord "error.service.template.project_or_format_not_set_up" "Project or format is not set up" []
 
+_ERROR_SERVICE_DOCUMENT__NOT_DONE =
+  LocaleRecord "error.service.document.not_done" "Document has no content: it is still being generated or its generation failed" []
+
 -- Auth
 _ERROR_SERVICE_AUTH__SERVICE_NOT_DEFINED authId =
   LocaleRecord "error.service.auth.service_not_defined" "Service '%s' is not defined" [authId]

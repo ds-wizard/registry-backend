@@ -1,6 +1,6 @@
 module Shared.Service.Document.DocumentService where
 
-import Control.Monad (join, void)
+import Control.Monad (join, unless, void)
 import Control.Monad.Except (throwError)
 import Control.Monad.Reader (asks, liftIO)
 import qualified Data.ByteString.Char8 as BS
@@ -124,6 +124,7 @@ downloadDocumentWithContent expiration docUuid = do
   runInTransaction $ do
     doc <- findDocumentByUuid docUuid
     checkViewPermissionToDoc doc.projectUuid
+    unless (doc.state == DoneDocumentState) (throwError . UserError $ _ERROR_SERVICE_DOCUMENT__NOT_DONE)
     content <- retrieveDocumentContent docUuid
     let fileName = fromMaybe "export" doc.fileName
     let contentType = fromMaybe "text/plain" doc.contentType
