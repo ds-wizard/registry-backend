@@ -25,18 +25,21 @@ data SetReplyEventChangeDTO = SetReplyEventChangeDTO
   { uuid :: U.UUID
   , path :: String
   , value :: ReplyValue
+  , provenance :: Maybe ProjectEventProvenance
   }
   deriving (Show, Eq, Generic)
 
 data ClearReplyEventChangeDTO = ClearReplyEventChangeDTO
   { uuid :: U.UUID
   , path :: String
+  , provenance :: Maybe ProjectEventProvenance
   }
   deriving (Show, Eq, Generic)
 
 data SetPhaseEventChangeDTO = SetPhaseEventChangeDTO
   { uuid :: U.UUID
   , phaseUuid :: Maybe U.UUID
+  , provenance :: Maybe ProjectEventProvenance
   }
   deriving (Show, Eq, Generic)
 
@@ -44,6 +47,7 @@ data SetLabelsEventChangeDTO = SetLabelsEventChangeDTO
   { uuid :: U.UUID
   , path :: String
   , value :: [U.UUID]
+  , provenance :: Maybe ProjectEventProvenance
   }
   deriving (Show, Eq, Generic)
 
@@ -52,6 +56,7 @@ data DeleteItemEventChangeDTO = DeleteItemEventChangeDTO
   , path :: String
   , itemUuid :: U.UUID
   , itemTitle :: Maybe String
+  , provenance :: Maybe ProjectEventProvenance
   }
   deriving (Show, Eq, Generic)
 

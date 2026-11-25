@@ -68,6 +68,7 @@ sre_rQ1 projectUuid =
     { uuid = createEventUuid projectUuid "12bc42247314"
     , path = fst rQ1
     , value = (snd rQ1).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ1).createdBy
@@ -83,10 +84,27 @@ sre_rQ1Updated projectUuid =
     { uuid = createEventUuid projectUuid "ede0aa4d6c5a"
     , path = fst rQ1Updated
     , value = (snd rQ1Updated).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ1Updated).createdBy
     , createdAt = (snd rQ1Updated).createdAt
+    }
+
+sre_rQ1Prefilled' :: U.UUID -> ProjectEvent
+sre_rQ1Prefilled' = SetReplyEvent' . sre_rQ1Prefilled
+
+sre_rQ1Prefilled :: U.UUID -> SetReplyEvent
+sre_rQ1Prefilled projectUuid =
+  SetReplyEvent
+    { uuid = createEventUuid projectUuid "5a7e3c9d1f02"
+    , path = fst rQ1Prefilled
+    , value = (snd rQ1Prefilled).value
+    , provenance = (snd rQ1Prefilled).provenance
+    , projectUuid = projectUuid
+    , tenantUuid = defaultTenantUuid
+    , createdBy = fmap (.uuid) (snd rQ1Prefilled).createdBy
+    , createdAt = (snd rQ1Prefilled).createdAt
     }
 
 sre_rQ1Dto' :: U.UUID -> ProjectEventDTO
@@ -101,6 +119,7 @@ sre_rQ2 projectUuid =
     { uuid = createEventUuid projectUuid "5dc60233046e"
     , path = fst rQ2
     , value = (snd rQ2).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ2).createdBy
@@ -116,6 +135,7 @@ sre_rQ2_aYes_fuQ1 projectUuid =
     { uuid = createEventUuid projectUuid "c4db3ec5fadd"
     , path = fst rQ2_aYes_fuQ1
     , value = (snd rQ2_aYes_fuQ1).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ2_aYes_fuQ1).createdBy
@@ -131,6 +151,7 @@ sre_rQ3 projectUuid =
     { uuid = createEventUuid projectUuid "cf42760517d7"
     , path = fst rQ3
     , value = (snd rQ3).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ3).createdBy
@@ -146,6 +167,7 @@ sre_rQ4 projectUuid =
     { uuid = createEventUuid projectUuid "52d6816a471c"
     , path = fst rQ4
     , value = (snd rQ4).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ4).createdBy
@@ -161,6 +183,7 @@ sre_rQ4_it1_q5 projectUuid =
     { uuid = createEventUuid projectUuid "51954a9feb0b"
     , path = fst rQ4_it1_q5
     , value = (snd rQ4_it1_q5).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ4_it1_q5).createdBy
@@ -176,6 +199,7 @@ sre_rQ4_it1_q5_it1_question7 projectUuid =
     { uuid = createEventUuid projectUuid "7927b71393bc"
     , path = fst rQ4_it1_q5_it1_question7
     , value = (snd rQ4_it1_q5_it1_question7).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ4_it1_q5_it1_question7).createdBy
@@ -191,6 +215,7 @@ sre_rQ4_it1_q5_it1_question8 projectUuid =
     { uuid = createEventUuid projectUuid "a8b3312ce8be"
     , path = fst rQ4_it1_q5_it1_question8
     , value = (snd rQ4_it1_q5_it1_question8).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ4_it1_q5_it1_question8).createdBy
@@ -206,6 +231,7 @@ sre_rQ4_it1_q6 projectUuid =
     { uuid = createEventUuid projectUuid "d270a461c2bb"
     , path = fst rQ4_it1_q6
     , value = (snd rQ4_it1_q6).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ4_it1_q6).createdBy
@@ -221,6 +247,7 @@ sre_rQ4_it2_q5 projectUuid =
     { uuid = createEventUuid projectUuid "e30b5086cea2"
     , path = fst rQ4_it2_q5
     , value = (snd rQ4_it2_q5).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ4_it2_q5).createdBy
@@ -236,6 +263,7 @@ sre_rQ4_it2_q6 projectUuid =
     { uuid = createEventUuid projectUuid "8a83232defb2"
     , path = fst rQ4_it2_q6
     , value = (snd rQ4_it2_q6).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ4_it2_q6).createdBy
@@ -251,6 +279,7 @@ sre_rQ9 projectUuid =
     { uuid = createEventUuid projectUuid "064a51dfe89a"
     , path = fst rQ9
     , value = (snd rQ9).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ9).createdBy
@@ -266,10 +295,27 @@ sre_rQ10 projectUuid =
     { uuid = createEventUuid projectUuid "c4f4481d5670"
     , path = fst rQ10
     , value = (snd rQ10).value
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ10).createdBy
     , createdAt = (snd rQ10).createdAt
+    }
+
+sre_rQ13' :: U.UUID -> ProjectEvent
+sre_rQ13' = SetReplyEvent' . sre_rQ13
+
+sre_rQ13 :: U.UUID -> SetReplyEvent
+sre_rQ13 projectUuid =
+  SetReplyEvent
+    { uuid = createEventUuid projectUuid "5a7e3c9d1f13"
+    , path = fst rQ13
+    , value = (snd rQ13).value
+    , provenance = Nothing
+    , projectUuid = projectUuid
+    , tenantUuid = defaultTenantUuid
+    , createdBy = fmap (.uuid) (snd rQ13).createdBy
+    , createdAt = (snd rQ13).createdAt
     }
 
 cre_rQ1' :: U.UUID -> ProjectEvent
@@ -280,6 +326,7 @@ cre_rQ1 projectUuid =
   ClearReplyEvent
     { uuid = createEventUuid projectUuid "c513e14de55e"
     , path = fst rQ1
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = Just userAlbert.uuid
@@ -294,6 +341,7 @@ sphse_1 projectUuid =
   SetPhaseEvent
     { uuid = createEventUuid projectUuid "ee411f0005d3"
     , phaseUuid = Just phase1.uuid
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = Just userAlbert.uuid
@@ -308,6 +356,7 @@ sphse_2 projectUuid =
   SetPhaseEvent
     { uuid = createEventUuid projectUuid "43eae0986894"
     , phaseUuid = Just phase2.uuid
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = Just userAlbert.uuid
@@ -322,6 +371,7 @@ sphse_3 projectUuid =
   SetPhaseEvent
     { uuid = createEventUuid projectUuid "dacc8f77de05"
     , phaseUuid = Just phase3.uuid
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = Just userAlbert.uuid
@@ -337,6 +387,7 @@ slble_rQ1 projectUuid =
     { uuid = createEventUuid projectUuid "dd016270ce7e"
     , path = fst rQ1
     , value = [fLabel1]
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = Just userAlbert.uuid
@@ -352,6 +403,7 @@ slble_rQ2 projectUuid =
     { uuid = createEventUuid projectUuid "e2acc52bf8db"
     , path = fst rQ2
     , value = [fLabel1]
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = Just userAlbert.uuid
@@ -368,6 +420,7 @@ dite_rQ4_it1 projectUuid =
     , path = fst rQ4WithDeletedItem
     , itemUuid = rQ4_it1
     , itemTitle = Just "First item"
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ4WithDeletedItem).createdBy
@@ -384,6 +437,7 @@ dite_rQ4_it1_q5_it1 projectUuid =
     , path = fst rQ4_it1_q5WithDeletedItem
     , itemUuid = rQ4_it1_q5_it1
     , itemTitle = Nothing
+    , provenance = Nothing
     , projectUuid = projectUuid
     , tenantUuid = defaultTenantUuid
     , createdBy = fmap (.uuid) (snd rQ4_it1_q5WithDeletedItem).createdBy

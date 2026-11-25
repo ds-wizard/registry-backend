@@ -25,6 +25,7 @@ instance CreateEntity AddQuestionEvent Question where
         , annotations = content.annotations
         , tagUuids = content.tagUuids
         , referenceUuids = []
+        , prefill = content.prefill
         , expertUuids = []
         , answerUuids = []
         }
@@ -38,6 +39,7 @@ instance CreateEntity AddQuestionEvent Question where
         , annotations = content.annotations
         , tagUuids = content.tagUuids
         , referenceUuids = []
+        , prefill = content.prefill
         , expertUuids = []
         , choiceUuids = []
         }
@@ -51,6 +53,7 @@ instance CreateEntity AddQuestionEvent Question where
         , annotations = content.annotations
         , tagUuids = content.tagUuids
         , referenceUuids = []
+        , prefill = content.prefill
         , expertUuids = []
         , itemTemplateQuestionUuids = []
         }
@@ -64,6 +67,7 @@ instance CreateEntity AddQuestionEvent Question where
         , annotations = content.annotations
         , tagUuids = content.tagUuids
         , referenceUuids = []
+        , prefill = content.prefill
         , expertUuids = []
         , valueType = content.valueType
         , validations = content.validations
@@ -78,6 +82,7 @@ instance CreateEntity AddQuestionEvent Question where
         , annotations = content.annotations
         , tagUuids = content.tagUuids
         , referenceUuids = []
+        , prefill = content.prefill
         , expertUuids = []
         , integrationUuid = content.integrationUuid
         , variables = content.variables
@@ -92,6 +97,7 @@ instance CreateEntity AddQuestionEvent Question where
         , annotations = content.annotations
         , tagUuids = content.tagUuids
         , referenceUuids = []
+        , prefill = content.prefill
         , expertUuids = []
         , listQuestionUuid = content.listQuestionUuid
         }
@@ -105,6 +111,7 @@ instance CreateEntity AddQuestionEvent Question where
         , annotations = content.annotations
         , tagUuids = content.tagUuids
         , referenceUuids = []
+        , prefill = content.prefill
         , expertUuids = []
         , maxSize = content.maxSize
         , fileTypes = content.fileTypes
@@ -130,6 +137,7 @@ instance EditEntity EditQuestionEvent Question where
             , annotations = applyValue optionQuestion.annotations content.annotations
             , tagUuids = applyValue optionQuestion.tagUuids content.tagUuids
             , referenceUuids = applyValue optionQuestion.referenceUuids content.referenceUuids
+            , prefill = applyValue optionQuestion.prefill content.prefill
             , expertUuids = applyValue optionQuestion.expertUuids content.expertUuids
             , answerUuids = applyValue optionQuestion.answerUuids content.answerUuids
             }
@@ -142,6 +150,7 @@ instance EditEntity EditQuestionEvent Question where
             , annotations = applyValue listQuestion.annotations content.annotations
             , tagUuids = applyValue listQuestion.tagUuids content.tagUuids
             , referenceUuids = applyValue listQuestion.referenceUuids content.referenceUuids
+            , prefill = applyValue listQuestion.prefill content.prefill
             , expertUuids = applyValue listQuestion.expertUuids content.expertUuids
             , itemTemplateQuestionUuids = applyValue listQuestion.itemTemplateQuestionUuids content.itemTemplateQuestionUuids
             }
@@ -154,6 +163,7 @@ instance EditEntity EditQuestionEvent Question where
             , annotations = applyValue multiChoiceQuestion.annotations content.annotations
             , tagUuids = applyValue multiChoiceQuestion.tagUuids content.tagUuids
             , referenceUuids = applyValue multiChoiceQuestion.referenceUuids content.referenceUuids
+            , prefill = applyValue multiChoiceQuestion.prefill content.prefill
             , expertUuids = applyValue multiChoiceQuestion.expertUuids content.expertUuids
             , choiceUuids = applyValue multiChoiceQuestion.choiceUuids content.choiceUuids
             }
@@ -166,6 +176,7 @@ instance EditEntity EditQuestionEvent Question where
             , annotations = applyValue valueQuestion.annotations content.annotations
             , tagUuids = applyValue valueQuestion.tagUuids content.tagUuids
             , referenceUuids = applyValue valueQuestion.referenceUuids content.referenceUuids
+            , prefill = applyValue valueQuestion.prefill content.prefill
             , expertUuids = applyValue valueQuestion.expertUuids content.expertUuids
             , valueType = applyValue valueQuestion.valueType content.valueType
             , validations = applyValue valueQuestion.validations content.validations
@@ -179,6 +190,7 @@ instance EditEntity EditQuestionEvent Question where
             , annotations = applyValue integrationQuestion.annotations content.annotations
             , tagUuids = applyValue integrationQuestion.tagUuids content.tagUuids
             , referenceUuids = applyValue integrationQuestion.referenceUuids content.referenceUuids
+            , prefill = applyValue integrationQuestion.prefill content.prefill
             , expertUuids = applyValue integrationQuestion.expertUuids content.expertUuids
             , integrationUuid = applyValue integrationQuestion.integrationUuid content.integrationUuid
             , variables = applyValue integrationQuestion.variables content.variables
@@ -192,6 +204,7 @@ instance EditEntity EditQuestionEvent Question where
             , annotations = applyValue itemSelectQuestion.annotations content.annotations
             , tagUuids = applyValue itemSelectQuestion.tagUuids content.tagUuids
             , referenceUuids = applyValue itemSelectQuestion.referenceUuids content.referenceUuids
+            , prefill = applyValue itemSelectQuestion.prefill content.prefill
             , expertUuids = applyValue itemSelectQuestion.expertUuids content.expertUuids
             , listQuestionUuid = applyValue itemSelectQuestion.listQuestionUuid content.listQuestionUuid
             }
@@ -204,6 +217,7 @@ instance EditEntity EditQuestionEvent Question where
             , annotations = applyValue fileQuestion.annotations content.annotations
             , tagUuids = applyValue fileQuestion.tagUuids content.tagUuids
             , referenceUuids = applyValue fileQuestion.referenceUuids content.referenceUuids
+            , prefill = applyValue fileQuestion.prefill content.prefill
             , expertUuids = applyValue fileQuestion.expertUuids content.expertUuids
             , maxSize = applyValue fileQuestion.maxSize content.maxSize
             , fileTypes = applyValue fileQuestion.fileTypes content.fileTypes
@@ -229,6 +243,7 @@ convertToOptionsQuestion q' =
         , annotations = q.annotations
         , tagUuids = q.tagUuids
         , referenceUuids = q.referenceUuids
+        , prefill = q.prefill
         , expertUuids = q.expertUuids
         , answerUuids = []
         }
@@ -253,6 +268,7 @@ convertToListQuestion q' =
         , annotations = q.annotations
         , tagUuids = q.tagUuids
         , referenceUuids = q.referenceUuids
+        , prefill = q.prefill
         , expertUuids = q.expertUuids
         , itemTemplateQuestionUuids = []
         }
@@ -277,6 +293,7 @@ convertToMultiChoiceQuestion q' =
         , annotations = q.annotations
         , tagUuids = q.tagUuids
         , referenceUuids = q.referenceUuids
+        , prefill = q.prefill
         , expertUuids = q.expertUuids
         , choiceUuids = []
         }
@@ -301,6 +318,7 @@ convertToValueQuestion q' =
         , annotations = q.annotations
         , tagUuids = q.tagUuids
         , referenceUuids = q.referenceUuids
+        , prefill = q.prefill
         , expertUuids = q.expertUuids
         , valueType = StringQuestionValueType
         , validations = []
@@ -326,6 +344,7 @@ convertToIntegrationQuestion q' =
         , annotations = q.annotations
         , tagUuids = q.tagUuids
         , referenceUuids = q.referenceUuids
+        , prefill = q.prefill
         , expertUuids = q.expertUuids
         , integrationUuid = U.nil
         , variables = M.empty
@@ -351,6 +370,7 @@ convertToItemSelectQuestion q' =
         , annotations = q.annotations
         , tagUuids = q.tagUuids
         , referenceUuids = q.referenceUuids
+        , prefill = Nothing
         , expertUuids = q.expertUuids
         , listQuestionUuid = Nothing
         }
@@ -375,6 +395,7 @@ convertToFileQuestion q' =
         , annotations = q.annotations
         , tagUuids = q.tagUuids
         , referenceUuids = q.referenceUuids
+        , prefill = Nothing
         , expertUuids = q.expertUuids
         , maxSize = Nothing
         , fileTypes = Nothing

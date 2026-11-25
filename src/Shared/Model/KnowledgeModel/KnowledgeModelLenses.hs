@@ -312,6 +312,23 @@ instance HasRequiredPhaseUuid' Question where
   setRequiredPhaseUuid (FileQuestion' q) newValue = FileQuestion' $ q {requiredPhaseUuid = newValue}
 
 ------------------------------------------------------------------------------------------
+instance HasPrefill' Question where
+  getPrefill (OptionsQuestion' q) = q.prefill
+  getPrefill (MultiChoiceQuestion' q) = q.prefill
+  getPrefill (ListQuestion' q) = q.prefill
+  getPrefill (ValueQuestion' q) = q.prefill
+  getPrefill (IntegrationQuestion' q) = q.prefill
+  getPrefill (ItemSelectQuestion' q) = q.prefill
+  getPrefill (FileQuestion' q) = q.prefill
+  setPrefill (OptionsQuestion' q) newValue = OptionsQuestion' $ q {prefill = newValue}
+  setPrefill (MultiChoiceQuestion' q) newValue = MultiChoiceQuestion' $ q {prefill = newValue}
+  setPrefill (ListQuestion' q) newValue = ListQuestion' $ q {prefill = newValue}
+  setPrefill (ValueQuestion' q) newValue = ValueQuestion' $ q {prefill = newValue}
+  setPrefill (IntegrationQuestion' q) newValue = IntegrationQuestion' $ q {prefill = newValue}
+  setPrefill (ItemSelectQuestion' q) newValue = ItemSelectQuestion' $ q {prefill = newValue}
+  setPrefill (FileQuestion' q) newValue = FileQuestion' $ q {prefill = newValue}
+
+------------------------------------------------------------------------------------------
 instance HasTagUuids' Question where
   getTagUuids (OptionsQuestion' q) = q.tagUuids
   getTagUuids (MultiChoiceQuestion' q) = q.tagUuids

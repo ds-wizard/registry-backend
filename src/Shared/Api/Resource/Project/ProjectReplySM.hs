@@ -17,3 +17,6 @@ instance ToSchema ReplyValue where
 
 instance ToSchema IntegrationReplyType where
   declareNamedSchema = toSwagger r9IntType
+
+instance ToSchema ProjectEventProvenance where
+  declareNamedSchema = toSwaggerWithType "type" rQ9Provenance

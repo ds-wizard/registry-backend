@@ -8,6 +8,7 @@ import qualified Data.UUID as U
 import Shared.Constant.KnowledgeModel
 import Shared.Constant.Workspace
 import Shared.Database.Migration.Development.KnowledgeModel.Data.Event.KnowledgeModelEvents
+import Shared.Database.Migration.Development.KnowledgeModel.Data.Event.KnowledgeModelPrefillEvents
 import Shared.Model.Coordinate.Coordinate
 import Shared.Model.KnowledgeModel.Event.KnowledgeModelEvent
 import Shared.Model.KnowledgeModel.Package.KnowledgeModelPackage
@@ -282,6 +283,9 @@ germanyKmPackageEvents =
 
 germanyEvents :: [KnowledgeModelEvent]
 germanyEvents = fmap toEvent germanyKmPackageEvents
+
+germanyKmPackagePrefillEvents :: [KnowledgeModelPackageEvent]
+germanyKmPackagePrefillEvents = fmap (toPackageEvent germanyKmPackage.uuid U.nil) prefillEvents
 
 kmPackagePatternAll :: KnowledgeModelPackagePattern
 kmPackagePatternAll =

@@ -8,6 +8,7 @@ import Shared.Model.KnowledgeModel.KnowledgeModel
 import Shared.Util.Hashable ()
 
 instance Hashable MetricMeasure
+instance Hashable QuestionPrefill
 instance Hashable QuestionValidation
 instance Hashable QuestionValueType
 instance Hashable a => Hashable (EventField a)

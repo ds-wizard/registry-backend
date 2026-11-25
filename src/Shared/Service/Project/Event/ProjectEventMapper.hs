@@ -46,6 +46,7 @@ toSetReplyEventDTO event user =
     { uuid = event.uuid
     , path = event.path
     , value = event.value
+    , provenance = event.provenance
     , createdBy = fmap (UM.toSuggestion . UM.toSimple) user
     , createdAt = event.createdAt
     }
@@ -56,6 +57,7 @@ toSetReplyEventList event user =
     { uuid = event.uuid
     , path = event.path
     , value = event.value
+    , provenance = event.provenance
     , createdBy = fmap (UM.toSuggestion . UM.toSimple) user
     , createdAt = event.createdAt
     }
@@ -66,6 +68,7 @@ toSetReplyEvent projectUuid tenantUuid event =
     { uuid = event.uuid
     , path = event.path
     , value = event.value
+    , provenance = event.provenance
     , projectUuid = projectUuid
     , tenantUuid = tenantUuid
     , createdBy = fmap (.uuid) event.createdBy
@@ -77,6 +80,7 @@ toClearReplyEventDTO event user =
   ClearReplyEventDTO
     { uuid = event.uuid
     , path = event.path
+    , provenance = event.provenance
     , createdBy = fmap (UM.toSuggestion . UM.toSimple) user
     , createdAt = event.createdAt
     }
@@ -86,6 +90,7 @@ toClearReplyEventList event user =
   ClearReplyEventList
     { uuid = event.uuid
     , path = event.path
+    , provenance = event.provenance
     , createdBy = fmap (UM.toSuggestion . UM.toSimple) user
     , createdAt = event.createdAt
     }
@@ -95,6 +100,7 @@ toClearReplyEvent projectUuid tenantUuid event =
   ClearReplyEvent
     { uuid = event.uuid
     , path = event.path
+    , provenance = event.provenance
     , projectUuid = projectUuid
     , tenantUuid = tenantUuid
     , createdBy = fmap (.uuid) event.createdBy
@@ -106,6 +112,7 @@ toSetPhaseEventDTO event user =
   SetPhaseEventDTO
     { uuid = event.uuid
     , phaseUuid = event.phaseUuid
+    , provenance = event.provenance
     , createdBy = fmap (UM.toSuggestion . UM.toSimple) user
     , createdAt = event.createdAt
     }
@@ -115,6 +122,7 @@ toSetPhaseEventList event user =
   SetPhaseEventList
     { uuid = event.uuid
     , phaseUuid = event.phaseUuid
+    , provenance = event.provenance
     , createdBy = fmap (UM.toSuggestion . UM.toSimple) user
     , createdAt = event.createdAt
     }
@@ -124,6 +132,7 @@ toSetPhaseEvent projectUuid tenantUuid event =
   SetPhaseEvent
     { uuid = event.uuid
     , phaseUuid = event.phaseUuid
+    , provenance = event.provenance
     , projectUuid = projectUuid
     , tenantUuid = tenantUuid
     , createdBy = fmap (.uuid) event.createdBy
@@ -136,6 +145,7 @@ toSetLabelsEventDTO event user =
     { uuid = event.uuid
     , path = event.path
     , value = event.value
+    , provenance = event.provenance
     , createdBy = fmap (UM.toSuggestion . UM.toSimple) user
     , createdAt = event.createdAt
     }
@@ -146,6 +156,7 @@ toSetLabelsEventList event user =
     { uuid = event.uuid
     , path = event.path
     , value = event.value
+    , provenance = event.provenance
     , createdBy = fmap (UM.toSuggestion . UM.toSimple) user
     , createdAt = event.createdAt
     }
@@ -156,6 +167,7 @@ toSetLabelsEvent projectUuid tenantUuid event =
     { uuid = event.uuid
     , path = event.path
     , value = event.value
+    , provenance = event.provenance
     , projectUuid = projectUuid
     , tenantUuid = tenantUuid
     , createdBy = fmap (.uuid) event.createdBy
@@ -169,6 +181,7 @@ toDeleteItemEventDTO event user =
     , path = event.path
     , itemUuid = event.itemUuid
     , itemTitle = event.itemTitle
+    , provenance = event.provenance
     , createdBy = fmap (UM.toSuggestion . UM.toSimple) user
     , createdAt = event.createdAt
     }
@@ -180,6 +193,7 @@ toDeleteItemEventList event user =
     , path = event.path
     , itemUuid = event.itemUuid
     , itemTitle = event.itemTitle
+    , provenance = event.provenance
     , createdBy = fmap (UM.toSuggestion . UM.toSimple) user
     , createdAt = event.createdAt
     }
@@ -191,6 +205,7 @@ toDeleteItemEvent projectUuid tenantUuid event =
     , path = event.path
     , itemUuid = event.itemUuid
     , itemTitle = event.itemTitle
+    , provenance = event.provenance
     , projectUuid = projectUuid
     , tenantUuid = tenantUuid
     , createdBy = fmap (.uuid) event.createdBy
@@ -221,6 +236,7 @@ toSetReplyEventDTO' event mCreatedBy now =
     { uuid = event.uuid
     , path = event.path
     , value = event.value
+    , provenance = event.provenance
     , createdBy = mCreatedBy
     , createdAt = now
     }
@@ -230,6 +246,7 @@ toClearReplyEventDTO' event mCreatedBy now =
   ClearReplyEventDTO
     { uuid = event.uuid
     , path = event.path
+    , provenance = event.provenance
     , createdBy = mCreatedBy
     , createdAt = now
     }
@@ -239,6 +256,7 @@ toSetPhaseEventDTO' event mCreatedBy now =
   SetPhaseEventDTO
     { uuid = event.uuid
     , phaseUuid = event.phaseUuid
+    , provenance = event.provenance
     , createdBy = mCreatedBy
     , createdAt = now
     }
@@ -249,6 +267,7 @@ toSetLabelsEventDTO' event mCreatedBy now =
     { uuid = event.uuid
     , path = event.path
     , value = event.value
+    , provenance = event.provenance
     , createdBy = mCreatedBy
     , createdAt = now
     }
@@ -260,6 +279,7 @@ toDeleteItemEventDTO' event mCreatedBy now =
     , path = event.path
     , itemUuid = event.itemUuid
     , itemTitle = event.itemTitle
+    , provenance = event.provenance
     , createdBy = mCreatedBy
     , createdAt = now
     }
@@ -384,6 +404,7 @@ toSetReplyEventChangeDTO event =
     { uuid = event.uuid
     , path = event.path
     , value = event.value
+    , provenance = event.provenance
     }
 
 toClearReplyEventChangeDTO :: ClearReplyEvent -> ClearReplyEventChangeDTO
@@ -391,6 +412,7 @@ toClearReplyEventChangeDTO event =
   ClearReplyEventChangeDTO
     { uuid = event.uuid
     , path = event.path
+    , provenance = event.provenance
     }
 
 toSetPhaseEventChangeDTO :: SetPhaseEvent -> SetPhaseEventChangeDTO
@@ -398,6 +420,7 @@ toSetPhaseEventChangeDTO event =
   SetPhaseEventChangeDTO
     { uuid = event.uuid
     , phaseUuid = event.phaseUuid
+    , provenance = event.provenance
     }
 
 toSetLabelsEventChangeDTO :: SetLabelsEvent -> SetLabelsEventChangeDTO
@@ -406,6 +429,7 @@ toSetLabelsEventChangeDTO event =
     { uuid = event.uuid
     , path = event.path
     , value = event.value
+    , provenance = event.provenance
     }
 
 toDeleteItemEventChangeDTO :: DeleteItemEvent -> DeleteItemEventChangeDTO
@@ -415,6 +439,7 @@ toDeleteItemEventChangeDTO event =
     , path = event.path
     , itemUuid = event.itemUuid
     , itemTitle = event.itemTitle
+    , provenance = event.provenance
     }
 
 -- ---------------------------------------------------------------------------------------------------------------------
@@ -440,6 +465,7 @@ fromSetReplyEventChangeDTO event projectUuid tenantUuid createdBy now =
     { uuid = event.uuid
     , path = event.path
     , value = event.value
+    , provenance = event.provenance
     , projectUuid = projectUuid
     , tenantUuid = tenantUuid
     , createdBy = createdBy
@@ -451,6 +477,7 @@ fromClearReplyEventChangeDTO event projectUuid tenantUuid createdBy now =
   ClearReplyEvent
     { uuid = event.uuid
     , path = event.path
+    , provenance = event.provenance
     , projectUuid = projectUuid
     , tenantUuid = tenantUuid
     , createdBy = createdBy
@@ -462,6 +489,7 @@ fromSetPhaseEventChangeDTO event projectUuid tenantUuid createdBy now =
   SetPhaseEvent
     { uuid = event.uuid
     , phaseUuid = event.phaseUuid
+    , provenance = event.provenance
     , projectUuid = projectUuid
     , tenantUuid = tenantUuid
     , createdBy = createdBy
@@ -474,6 +502,7 @@ fromSetLabelsEventChangeDTO event projectUuid tenantUuid createdBy now =
     { uuid = event.uuid
     , path = event.path
     , value = event.value
+    , provenance = event.provenance
     , projectUuid = projectUuid
     , tenantUuid = tenantUuid
     , createdBy = createdBy
@@ -487,6 +516,7 @@ fromDeleteItemEventChangeDTO event projectUuid tenantUuid createdBy now =
     , path = event.path
     , itemUuid = event.itemUuid
     , itemTitle = event.itemTitle
+    , provenance = event.provenance
     , projectUuid = projectUuid
     , tenantUuid = tenantUuid
     , createdBy = createdBy
@@ -501,6 +531,7 @@ toReply event mUser =
     { value = event.value
     , createdBy = fmap (UM.toSuggestion . UM.toSimple) mUser
     , createdAt = event.createdAt
+    , provenance = event.provenance
     }
 
 toReply' :: SetReplyEventList -> Reply

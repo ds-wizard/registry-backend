@@ -225,7 +225,8 @@ setProjectReplies =
     , description =
         "Set replies of a project by path (get_authoring_guide topic document-context) and clear the replies of the paths in clear; replies at other paths stay as they are. "
           ++ "List items are UUIDs you choose in the ItemListReply of the list question; use them in the paths of the questions of the items. "
-          ++ "Every reply must fit the knowledge model of the project and the validations of its question; otherwise nothing is stored. People with the project open see the change live"
+          ++ "Every reply must fit the knowledge model of the project and the validations of its question; otherwise nothing is stored. "
+          ++ "A question marked integrationOnly in its prefill (answered only from an integration) is refused: it changes only through its source question in the Wizard. People with the project open see the change live"
     , inputSchema = argumentsSchema arguments
     , outputSchema = Just $ jsonSchema (Proxy :: Proxy McpRepliesChangeResultDTO)
     , annotations = destructiveAnnotations

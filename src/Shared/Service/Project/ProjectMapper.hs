@@ -357,6 +357,7 @@ fromProjectCreateDTO dto projectUuid visibility sharing mCurrentUserUuid permiss
             SetPhaseEvent
               { uuid = phaseEventUuid
               , phaseUuid = Just phase
+              , provenance = Nothing
               , projectUuid = projectUuid
               , tenantUuid = tenantUuid
               , createdBy = mCurrentUserUuid

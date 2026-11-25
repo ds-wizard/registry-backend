@@ -16,6 +16,7 @@ import Shared.Model.KnowledgeModel.KnowledgeModel
 import Shared.Model.Localization.LocaleRecord
 import Shared.Service.KnowledgeModel.Compiler.Compiler
 import Shared.Service.KnowledgeModel.Editor.EditorUtil
+import Shared.Service.KnowledgeModel.Editor.Event.EditorEventPrefillValidation
 import Shared.Service.KnowledgeModel.Editor.Event.EditorEventReferenceValidation
 import Shared.Service.KnowledgeModel.Editor.Event.EditorEventStructureValidation
 import Shared.Service.KnowledgeModel.Editor.Event.EditorEventValueValidation
@@ -31,7 +32,8 @@ validateEvent :: KnowledgeModel -> KnowledgeModel -> KnowledgeModelEvent -> [(St
 validateEvent km nextKm event = validateEventStructureAndReferences km nextKm event ++ validateEventValues km nextKm event
 
 validateEventStructureAndReferences :: KnowledgeModel -> KnowledgeModel -> KnowledgeModelEvent -> [(String, LocaleRecord)]
-validateEventStructureAndReferences km nextKm event = validateEventStructure km event ++ validateEventReferences km nextKm event
+validateEventStructureAndReferences km nextKm event =
+  validateEventStructure km event ++ validateEventReferences km nextKm event ++ validateEventPrefill km nextKm event
 
 applyEvent :: KnowledgeModel -> KnowledgeModelEvent -> KnowledgeModel
 applyEvent km event = fromRight km (compile (Just km) [event])

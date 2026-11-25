@@ -175,6 +175,7 @@ q2_aYes_fuQuestion1 =
     , annotations = []
     , tagUuids = [FT.tagDataScience.uuid]
     , referenceUuids = []
+    , prefill = Nothing
     , expertUuids = []
     , answerUuids = [q2_aYes_fuq1_answerNo.uuid, q2_aYes_fuq1_answerYes.uuid]
     }
@@ -192,6 +193,7 @@ q2_aYes_fuQuestion1Plain =
     , annotations = []
     , tagUuids = []
     , referenceUuids = []
+    , prefill = Nothing
     , expertUuids = []
     , answerUuids = []
     }
@@ -210,6 +212,7 @@ q2_aYes_fuq1_aYes_fuQuestion2 =
     , annotations = []
     , tagUuids = []
     , referenceUuids = []
+    , prefill = Nothing
     , expertUuids = []
     , answerUuids = [q2_aYes_fuq1_aYes_fuq2_answerNo.uuid, q2_aYes_fuq1_aYes_fuq2_answerYes.uuid]
     }
@@ -227,6 +230,7 @@ q2_aYes_fuq1_aYes_fuQuestion2Edited =
     , annotations = []
     , tagUuids = []
     , referenceUuids = []
+    , prefill = Nothing
     , expertUuids = []
     , answerUuids = [q2_aYes_fuq1_aYes_fuq2_answerYes.uuid, q2_aYes_fuq1_aYes_fuq2_answerNo.uuid]
     }
@@ -245,6 +249,7 @@ q2_aYes1_fuq1_aYes3_fuq2_aYes4_fuQuestion3 =
     , annotations = []
     , tagUuids = []
     , referenceUuids = []
+    , prefill = Nothing
     , expertUuids = []
     , answerUuids = []
     }
@@ -263,6 +268,7 @@ q4_it1_q6_aYes_followUpQuestion4 =
     , annotations = []
     , tagUuids = []
     , referenceUuids = []
+    , prefill = Nothing
     , expertUuids = []
     , itemTemplateQuestionUuids =
         [q4_it1_q6_aYes_fuq4_it_question1.uuid, q4_it1_q6_aYes_fuq4_it_question2.uuid]
@@ -281,6 +287,7 @@ q4_it1_q6_aYes_followUpQuestion4Edited =
     , annotations = []
     , tagUuids = []
     , referenceUuids = []
+    , prefill = Nothing
     , expertUuids = []
     , itemTemplateQuestionUuids =
         [q4_it1_q6_aYes_fuq4_it_question2.uuid, q4_it1_q6_aYes_fuq4_it_question1.uuid]
@@ -299,6 +306,7 @@ q4_it1_q6_aYes_fuq4_it_question1 =
     , annotations = []
     , tagUuids = []
     , referenceUuids = []
+    , prefill = Nothing
     , expertUuids = []
     , answerUuids = []
     }
@@ -316,6 +324,7 @@ q4_it1_q6_aYes_fuq4_it_question2 =
     , annotations = []
     , tagUuids = []
     , referenceUuids = []
+    , prefill = Nothing
     , expertUuids = []
     , answerUuids = []
     }
@@ -333,6 +342,7 @@ q4_it1_q6_aYes_followUpQuestion5 =
     , annotations = []
     , tagUuids = []
     , referenceUuids = []
+    , prefill = Nothing
     , expertUuids = []
     , integrationUuid = FI.repositoryApi.uuid
     , variables = Map.fromList [("domain", "biology"), ("country", "be")]
@@ -351,6 +361,7 @@ q4_it1_q6_aYes_fuq5VariablesEdited =
     , annotations = []
     , tagUuids = q4_it1_q6_aYes_followUpQuestion5.tagUuids
     , referenceUuids = q4_it1_q6_aYes_followUpQuestion5.referenceUuids
+    , prefill = q4_it1_q6_aYes_followUpQuestion5.prefill
     , expertUuids = q4_it1_q6_aYes_followUpQuestion5.expertUuids
     , integrationUuid = q4_it1_q6_aYes_followUpQuestion5.integrationUuid
     , variables = Map.fromList [("country", "be"), ("domain", "biology"), ("language", "")]
@@ -369,6 +380,7 @@ q4_it1_q6_aYes_fuq5ConvertedToValue =
     , annotations = []
     , tagUuids = q4_it1_q6_aYes_followUpQuestion5.tagUuids
     , referenceUuids = q4_it1_q6_aYes_followUpQuestion5.referenceUuids
+    , prefill = q4_it1_q6_aYes_followUpQuestion5.prefill
     , expertUuids = q4_it1_q6_aYes_followUpQuestion5.expertUuids
     , valueType = StringQuestionValueType
     , validations = []

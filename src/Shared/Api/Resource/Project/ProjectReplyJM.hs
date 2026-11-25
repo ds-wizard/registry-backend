@@ -26,6 +26,13 @@ instance FromJSON IntegrationReplyType where
 instance ToJSON IntegrationReplyType where
   toJSON = genericToJSON (jsonOptionsWithTypeField "type")
 
+-- --------------------------------------------------------------------
+instance FromJSON ProjectEventProvenance where
+  parseJSON = genericParseJSON (jsonOptionsWithTypeField "type")
+
+instance ToJSON ProjectEventProvenance where
+  toJSON = genericToJSON (jsonOptionsWithTypeField "type")
+
 instance JsonSchema Reply where
   jsonSchema = genericJsonSchema jsonOptions
 
@@ -33,4 +40,7 @@ instance JsonSchema ReplyValue where
   jsonSchema = genericJsonSchema (jsonOptionsWithTypeField "type")
 
 instance JsonSchema IntegrationReplyType where
+  jsonSchema = genericJsonSchema (jsonOptionsWithTypeField "type")
+
+instance JsonSchema ProjectEventProvenance where
   jsonSchema = genericJsonSchema (jsonOptionsWithTypeField "type")

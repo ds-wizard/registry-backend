@@ -67,7 +67,7 @@ modifyProjectReplies projectUuid reqDto = do
   unless (null events) $ do
     km <- compileProjectKnowledgeModel project.knowledgeModelPackageUuid project.selectedQuestionTagUuids
     fileUuids <- findProjectFileUuidsFor projectUuid events
-    validateReplies km fileUuids current events
+    validateProjectReplies km fileUuids current events
     validateBatchLimit projectEventBatchLimit events
     void $ storeProjectEvents projectUuid (const (return ())) events
   return result
@@ -115,10 +115,10 @@ storeProjectEvents projectUuid validate changes = do
   return $ fmap (\(createdAt, event) -> toEventDTO' event mCreatedBy createdAt) events
 
 clearReplyChange :: String -> IO ProjectEventChangeDTO
-clearReplyChange path = (\uuid -> ClearReplyEventChangeDTO' (ClearReplyEventChangeDTO uuid path)) <$> generateUuid
+clearReplyChange path = (\uuid -> ClearReplyEventChangeDTO' (ClearReplyEventChangeDTO uuid path Nothing)) <$> generateUuid
 
 setReplyChange :: (String, ReplyValue) -> IO ProjectEventChangeDTO
-setReplyChange (path, value) = (\uuid -> SetReplyEventChangeDTO' (SetReplyEventChangeDTO uuid path value)) <$> generateUuid
+setReplyChange (path, value) = (\uuid -> SetReplyEventChangeDTO' (SetReplyEventChangeDTO uuid path value Nothing)) <$> generateUuid
 
 squashProjectEvents :: WizardRequestContextC s m => m ()
 squashProjectEvents = do

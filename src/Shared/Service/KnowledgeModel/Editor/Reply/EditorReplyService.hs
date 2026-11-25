@@ -34,7 +34,7 @@ setEditorReplies editorUuid reqDto = do
   validateReplies km [] (fmap (.value) current) events
   mCreatedBy <- asks (fmap toSuggestion' . (.currentUser'))
   now <- liftIO getCurrentTimeInMicroseconds
-  let changed = (\value -> Reply {value = value, createdBy = mCreatedBy, createdAt = now}) <$> M.restrictKeys reqDto.replies (S.fromList result.set)
+  let changed = (\value -> Reply {value = value, createdBy = mCreatedBy, createdAt = now, provenance = Nothing}) <$> M.restrictKeys reqDto.replies (S.fromList result.set)
   let replies = M.union changed (M.withoutKeys current (S.fromList result.cleared))
   unless (null events) (storeEditorReplies editorUuid replies)
   al_setKnowledgeModelEditorReplies editor (M.size replies)

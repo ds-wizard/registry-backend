@@ -24,6 +24,7 @@ import qualified Shared.Service.KnowledgeModel.Metamodel.Migrator.Migrations.Mig
 import qualified Shared.Service.KnowledgeModel.Metamodel.Migrator.Migrations.Migration0017 as M17
 import qualified Shared.Service.KnowledgeModel.Metamodel.Migrator.Migrations.Migration0018 as M18
 import qualified Shared.Service.KnowledgeModel.Metamodel.Migrator.Migrations.Migration0019 as M19
+import qualified Shared.Service.KnowledgeModel.Metamodel.Migrator.Migrations.Migration0020 as M20
 import Shared.Service.KnowledgeModel.Metamodel.Migrator.Migrations.MigrationContext (MigrationContext)
 import Shared.Util.List (foldEither)
 
@@ -52,6 +53,7 @@ migrations =
   , (17, M17.migrateEventValue)
   , (18, M18.migrateEventValue)
   , (19, M19.migrateEventValue)
+  , (20, M20.migrateEventValue)
   ]
 
 migrate :: MigrationContext -> Version -> Version -> Value -> Either String [Value]

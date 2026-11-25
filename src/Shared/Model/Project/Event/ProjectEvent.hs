@@ -18,6 +18,7 @@ data SetReplyEvent = SetReplyEvent
   { uuid :: U.UUID
   , path :: String
   , value :: ReplyValue
+  , provenance :: Maybe ProjectEventProvenance
   , projectUuid :: U.UUID
   , tenantUuid :: U.UUID
   , createdBy :: Maybe U.UUID
@@ -30,6 +31,7 @@ instance Eq SetReplyEvent where
     a.uuid == b.uuid
       && a.path == b.path
       && a.value == b.value
+      && a.provenance == b.provenance
       && a.projectUuid == b.projectUuid
       && a.tenantUuid == b.tenantUuid
       && a.createdBy == b.createdBy
@@ -37,6 +39,7 @@ instance Eq SetReplyEvent where
 data ClearReplyEvent = ClearReplyEvent
   { uuid :: U.UUID
   , path :: String
+  , provenance :: Maybe ProjectEventProvenance
   , projectUuid :: U.UUID
   , tenantUuid :: U.UUID
   , createdBy :: Maybe U.UUID
@@ -48,6 +51,7 @@ instance Eq ClearReplyEvent where
   a == b =
     a.uuid == b.uuid
       && a.path == b.path
+      && a.provenance == b.provenance
       && a.projectUuid == b.projectUuid
       && a.tenantUuid == b.tenantUuid
       && a.createdBy == b.createdBy
@@ -55,6 +59,7 @@ instance Eq ClearReplyEvent where
 data SetPhaseEvent = SetPhaseEvent
   { uuid :: U.UUID
   , phaseUuid :: Maybe U.UUID
+  , provenance :: Maybe ProjectEventProvenance
   , projectUuid :: U.UUID
   , tenantUuid :: U.UUID
   , createdBy :: Maybe U.UUID
@@ -66,6 +71,7 @@ instance Eq SetPhaseEvent where
   a == b =
     a.uuid == b.uuid
       && a.phaseUuid == b.phaseUuid
+      && a.provenance == b.provenance
       && a.projectUuid == b.projectUuid
       && a.tenantUuid == b.tenantUuid
       && a.createdBy == b.createdBy
@@ -74,6 +80,7 @@ data SetLabelsEvent = SetLabelsEvent
   { uuid :: U.UUID
   , path :: String
   , value :: [U.UUID]
+  , provenance :: Maybe ProjectEventProvenance
   , projectUuid :: U.UUID
   , tenantUuid :: U.UUID
   , createdBy :: Maybe U.UUID
@@ -86,6 +93,7 @@ instance Eq SetLabelsEvent where
     a.uuid == b.uuid
       && a.path == b.path
       && a.value == b.value
+      && a.provenance == b.provenance
       && a.projectUuid == b.projectUuid
       && a.tenantUuid == b.tenantUuid
       && a.createdBy == b.createdBy
@@ -95,6 +103,7 @@ data DeleteItemEvent = DeleteItemEvent
   , path :: String
   , itemUuid :: U.UUID
   , itemTitle :: Maybe String
+  , provenance :: Maybe ProjectEventProvenance
   , projectUuid :: U.UUID
   , tenantUuid :: U.UUID
   , createdBy :: Maybe U.UUID
@@ -108,6 +117,7 @@ instance Eq DeleteItemEvent where
       && a.path == b.path
       && a.itemUuid == b.itemUuid
       && a.itemTitle == b.itemTitle
+      && a.provenance == b.provenance
       && a.projectUuid == b.projectUuid
       && a.tenantUuid == b.tenantUuid
       && a.createdBy == b.createdBy

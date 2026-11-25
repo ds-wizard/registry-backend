@@ -1,10 +1,11 @@
 module Shared.Service.Project.Event.ProjectEventValidation where
 
-import Control.Monad (unless, void, when)
+import Control.Monad (guard, unless, void, when)
 import Control.Monad.Except (MonadError)
 import Data.Bifunctor (first)
 import qualified Data.List as L
 import qualified Data.Map.Strict as M
+import Data.Maybe (fromMaybe, isJust)
 import qualified Data.UUID as U
 
 import Shared.Api.Resource.Project.Event.ProjectEventChangeDTO
@@ -24,6 +25,7 @@ import Shared.Model.Project.ProjectReply
 import Shared.Model.Project.ProjectUtil
 import Shared.Service.Project.Compiler.ProjectCompilerService
 import Shared.Service.Project.Event.ProjectReplyValueValidation
+import Shared.Service.Project.Prefill.PrefillScope
 import Shared.Service.Project.ProjectUtil
 import Shared.Util.Either (maybeToEither)
 import Shared.Util.String (splitOn)
@@ -36,7 +38,7 @@ validateProjectEventChangesWithValues project = validateWithKeys project True ev
 
 validateProjectEventChange :: WizardRequestContextC s m => U.UUID -> m KnowledgeModel -> ProjectEventChangeDTO -> m ()
 validateProjectEventChange projectUuid findKnowledgeModel event =
-  when (hasReplyPath event) $ do
+  when (needsKnowledgeModel event) $ do
     km <- findKnowledgeModel
     validateWithKnowledgeModel projectUuid km False (const id) [event]
 
@@ -49,7 +51,7 @@ validateNewCommentThread _ _ = return ()
 
 validateWithKeys :: WizardRequestContextC s m => Project -> Bool -> (Int -> String -> String) -> [ProjectEventChangeDTO] -> m ()
 validateWithKeys project withValues toKey events =
-  when (any hasReplyPath events) $ do
+  when (any needsKnowledgeModel events) $ do
     km <- compileProjectKnowledgeModel project.knowledgeModelPackageUuid project.selectedQuestionTagUuids
     validateWithKnowledgeModel project.uuid km withValues toKey events
 
@@ -57,7 +59,7 @@ validateWithKnowledgeModel :: WizardRequestContextC s m => U.UUID -> KnowledgeMo
 validateWithKnowledgeModel projectUuid km withValues toKey events = do
   replies <- if any readsCurrentReplies events then findCurrentReplies projectUuid else return M.empty
   fileUuids <- findProjectFileUuidsFor projectUuid events
-  throwReplyErrors toKey (validateReplyChanges km fileUuids withValues replies events)
+  throwReplyErrors toKey (validateReplyChanges km fileUuids withValues replies events ++ validateLockChanges km events)
 
 findProjectFileUuidsFor :: WizardRequestContextC s m => U.UUID -> [ProjectEventChangeDTO] -> m [U.UUID]
 findProjectFileUuidsFor projectUuid events
@@ -69,6 +71,10 @@ findCurrentReplies projectUuid = fmap (.value) . (.replies) . compileProjectEven
 
 validateReplies :: MonadError AppError m => KnowledgeModel -> [U.UUID] -> M.Map String ReplyValue -> [ProjectEventChangeDTO] -> m ()
 validateReplies km fileUuids current events = throwReplyErrors (replyKey events) (validateReplyChanges km fileUuids True current events)
+
+validateProjectReplies :: MonadError AppError m => KnowledgeModel -> [U.UUID] -> M.Map String ReplyValue -> [ProjectEventChangeDTO] -> m ()
+validateProjectReplies km fileUuids current events =
+  throwReplyErrors (replyKey events) (validateReplyChanges km fileUuids True current events ++ validateLockChanges km events)
 
 throwReplyErrors :: MonadError AppError m => (Int -> String -> String) -> [(Int, (String, LocaleRecord))] -> m ()
 throwReplyErrors toKey = throwFieldErrors . fmap (\(index, (field, error)) -> (toKey index field, error))
@@ -86,10 +92,7 @@ replyKey :: [ProjectEventChangeDTO] -> Int -> String -> String
 replyKey events index = keyedField "replies" (maybe "" changePath (events L.!? index))
 
 changePath :: ProjectEventChangeDTO -> String
-changePath (SetReplyEventChangeDTO' event) = event.path
-changePath (ClearReplyEventChangeDTO' event) = event.path
-changePath (DeleteItemEventChangeDTO' event) = event.path
-changePath _ = ""
+changePath = fromMaybe "" . replyChangePath
 
 validateReplyChanges :: KnowledgeModel -> [U.UUID] -> Bool -> M.Map String ReplyValue -> [ProjectEventChangeDTO] -> [(Int, (String, LocaleRecord))]
 validateReplyChanges km fileUuids withValues replies events =
@@ -110,6 +113,30 @@ validateReplyChange km _ _ replies (DeleteItemEventChangeDTO' event) = do
   void . inField "path" $ findQuestionByPath km (Just replies) event.path
   inField "itemUuid" $ unless (event.itemUuid `elem` itemsAt event.path replies) (Left $ _ERROR_VALIDATION__PROJECT_EVENT_ITEM_ABSENCE event.itemUuid)
 validateReplyChange _ _ _ _ _ = Right ()
+
+validateLockChanges :: KnowledgeModel -> [ProjectEventChangeDTO] -> [(Int, (String, LocaleRecord))]
+validateLockChanges km events = [(index, error) | (index, event) <- zip [0 ..] events, error <- lockErrors km event]
+
+lockErrors :: KnowledgeModel -> ProjectEventChangeDTO -> [(String, LocaleRecord)]
+lockErrors km event = lockedQuestionErrors km event ++ maybe [] (provenanceSourceErrors km) (changeProvenance event)
+
+lockedQuestionErrors :: KnowledgeModel -> ProjectEventChangeDTO -> [(String, LocaleRecord)]
+lockedQuestionErrors km event =
+  case replyChangePath event >>= lockingSourcePath km of
+    Just sourcePath | fmap (.sourcePath) (changeProvenance event) /= Just sourcePath -> [("path", _ERROR_VALIDATION__PROJECT_EVENT_LOCKED_QUESTION sourcePath)]
+    _ -> []
+
+lockingSourcePath :: KnowledgeModel -> String -> Maybe String
+lockingSourcePath km path = do
+  prefill <- either (const Nothing) getPrefill (findQuestionByPath km Nothing path)
+  guard prefill.integrationOnly
+  originatingSourcePath km path
+
+provenanceSourceErrors :: KnowledgeModel -> ProjectEventProvenance -> [(String, LocaleRecord)]
+provenanceSourceErrors km provenance =
+  case findQuestionByPath km Nothing provenance.sourcePath of
+    Right (IntegrationQuestion' question) | question.integrationUuid == provenance.integrationUuid -> []
+    _ -> [("provenance", _ERROR_VALIDATION__PROJECT_EVENT_PROVENANCE_SOURCE provenance.sourcePath provenance.integrationUuid)]
 
 inField :: String -> Either LocaleRecord a -> Either (String, LocaleRecord) a
 inField field = first ((,) field)
@@ -187,6 +214,23 @@ readsProjectFiles (SetReplyEventChangeDTO' event) =
     FileReply _ -> True
     _ -> False
 readsProjectFiles _ = False
+
+replyChangePath :: ProjectEventChangeDTO -> Maybe String
+replyChangePath (SetReplyEventChangeDTO' event) = Just event.path
+replyChangePath (ClearReplyEventChangeDTO' event) = Just event.path
+replyChangePath (DeleteItemEventChangeDTO' event) = Just event.path
+replyChangePath _ = Nothing
+
+changeProvenance :: ProjectEventChangeDTO -> Maybe ProjectEventProvenance
+changeProvenance (SetReplyEventChangeDTO' event) = event.provenance
+changeProvenance (ClearReplyEventChangeDTO' event) = event.provenance
+changeProvenance (SetPhaseEventChangeDTO' event) = event.provenance
+changeProvenance (SetLabelsEventChangeDTO' event) = event.provenance
+changeProvenance (DeleteItemEventChangeDTO' event) = event.provenance
+changeProvenance _ = Nothing
+
+needsKnowledgeModel :: ProjectEventChangeDTO -> Bool
+needsKnowledgeModel event = hasReplyPath event || isJust (changeProvenance event)
 
 hasReplyPath :: ProjectEventChangeDTO -> Bool
 hasReplyPath (SetReplyEventChangeDTO' _) = True

@@ -73,6 +73,16 @@ instance JsonSchema Question where
       ]
 
 -- --------------------------------------------------------------------
+instance ToJSON QuestionPrefill where
+  toJSON = genericToJSON jsonOptions
+
+instance FromJSON QuestionPrefill where
+  parseJSON = genericParseJSON jsonOptions
+
+instance JsonSchema QuestionPrefill where
+  jsonSchema = genericJsonSchema jsonOptions
+
+-- --------------------------------------------------------------------
 instance ToJSON OptionsQuestion where
   toJSON = genericToJSON (jsonOptionsWithTypeField "questionType")
 

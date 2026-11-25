@@ -11,6 +11,7 @@ import Shared.Api.Handler.Project.Detail_Documents_GET
 import Shared.Api.Handler.Project.Detail_Documents_Preview_GET
 import Shared.Api.Handler.Project.Detail_GET
 import Shared.Api.Handler.Project.Detail_Name_PUT
+import Shared.Api.Handler.Project.Detail_Prefill_POST
 import Shared.Api.Handler.Project.Detail_Preview_GET
 import Shared.Api.Handler.Project.Detail_Questionnaire_GET
 import Shared.Api.Handler.Project.Detail_Report_GET
@@ -54,6 +55,7 @@ type ProjectAPI =
            :<|> Detail_WS
            :<|> Detail_Revert_POST
            :<|> Detail_Revert_Preview_POST
+           :<|> Detail_Prefill_POST
            :<|> CommentAPI
            :<|> EventAPI
            :<|> FileAPI
@@ -88,6 +90,7 @@ projectServer =
     :<|> detail_WS
     :<|> detail_revert_POST
     :<|> detail_revert_preview_POST
+    :<|> detail_prefill_POST
     :<|> commentServer
     :<|> eventServer
     :<|> fileServer

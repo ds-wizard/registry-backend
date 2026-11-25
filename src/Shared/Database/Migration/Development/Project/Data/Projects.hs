@@ -19,6 +19,7 @@ import Shared.Database.Migration.Development.DocumentTemplate.Data.DocumentTempl
 import Shared.Database.Migration.Development.KnowledgeModel.Data.Package.KnowledgeModelPackages
 import Shared.Database.Migration.Development.KnowledgeModel.Data.Package.WizardKnowledgeModelPackages
 import Shared.Database.Migration.Development.KnowledgeModel.Data.Phases
+import Shared.Database.Migration.Development.KnowledgeModel.Data.Tags
 import Shared.Database.Migration.Development.Project.Data.ProjectComments
 import Shared.Database.Migration.Development.Project.Data.ProjectEvents
 import Shared.Database.Migration.Development.Project.Data.ProjectLabels
@@ -82,6 +83,9 @@ project1 =
 
 project1Events :: [ProjectEvent]
 project1Events = fEvents project1Uuid
+
+project1WithoutChapterSource :: Project
+project1WithoutChapterSource = project1 {selectedQuestionTagUuids = [tagDataScience.uuid]}
 
 project1Edited :: Project
 project1Edited =

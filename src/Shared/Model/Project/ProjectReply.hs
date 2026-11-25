@@ -15,6 +15,7 @@ data Reply = Reply
   { value :: ReplyValue
   , createdBy :: Maybe UserSuggestion
   , createdAt :: UTCTime
+  , provenance :: Maybe ProjectEventProvenance
   }
   deriving (Show, Eq, Generic)
 
@@ -57,3 +58,11 @@ data IntegrationReplyType
   deriving (Show, Eq, Generic)
 
 instance Hashable IntegrationReplyType
+
+data ProjectEventProvenance = PrefillProvenanceType
+  { sourcePath :: String
+  , integrationUuid :: U.UUID
+  }
+  deriving (Show, Eq, Generic)
+
+instance Hashable ProjectEventProvenance

@@ -14,6 +14,23 @@ isItListQuestion km itemUuid =
     Just (ListQuestion' _) -> True
     _ -> False
 
+isPrefillTarget :: Question -> Bool
+isPrefillTarget (ItemSelectQuestion' _) = False
+isPrefillTarget (FileQuestion' _) = False
+isPrefillTarget _ = True
+
+isPrefillSource :: Question -> Bool
+isPrefillSource (IntegrationQuestion' _) = True
+isPrefillSource (ListQuestion' source) = isJust source.prefill
+isPrefillSource _ = False
+
+isPrefilledIntegration :: Question -> Bool
+isPrefilledIntegration (IntegrationQuestion' q) = isJust q.prefill
+isPrefilledIntegration _ = False
+
+isPrefilledFrom :: U.UUID -> Question -> Bool
+isPrefilledFrom sourceUuid = maybe False ((== sourceUuid) . (.sourceQuestionUuid)) . getPrefill
+
 entityExists :: KnowledgeModel -> U.UUID -> Bool
 entityExists km = isJust . findEntity km
 

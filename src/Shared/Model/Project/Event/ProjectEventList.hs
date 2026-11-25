@@ -19,6 +19,7 @@ data SetReplyEventList = SetReplyEventList
   { uuid :: U.UUID
   , path :: String
   , value :: ReplyValue
+  , provenance :: Maybe ProjectEventProvenance
   , createdBy :: Maybe UserSuggestion
   , createdAt :: UTCTime
   }
@@ -29,11 +30,13 @@ instance Eq SetReplyEventList where
     a.uuid == b.uuid
       && a.path == b.path
       && a.value == b.value
+      && a.provenance == b.provenance
       && a.createdBy == b.createdBy
 
 data ClearReplyEventList = ClearReplyEventList
   { uuid :: U.UUID
   , path :: String
+  , provenance :: Maybe ProjectEventProvenance
   , createdBy :: Maybe UserSuggestion
   , createdAt :: UTCTime
   }
@@ -43,11 +46,13 @@ instance Eq ClearReplyEventList where
   a == b =
     a.uuid == b.uuid
       && a.path == b.path
+      && a.provenance == b.provenance
       && a.createdBy == b.createdBy
 
 data SetPhaseEventList = SetPhaseEventList
   { uuid :: U.UUID
   , phaseUuid :: Maybe U.UUID
+  , provenance :: Maybe ProjectEventProvenance
   , createdBy :: Maybe UserSuggestion
   , createdAt :: UTCTime
   }
@@ -57,12 +62,14 @@ instance Eq SetPhaseEventList where
   a == b =
     a.uuid == b.uuid
       && a.phaseUuid == b.phaseUuid
+      && a.provenance == b.provenance
       && a.createdBy == b.createdBy
 
 data SetLabelsEventList = SetLabelsEventList
   { uuid :: U.UUID
   , path :: String
   , value :: [U.UUID]
+  , provenance :: Maybe ProjectEventProvenance
   , createdBy :: Maybe UserSuggestion
   , createdAt :: UTCTime
   }
@@ -73,6 +80,7 @@ instance Eq SetLabelsEventList where
     a.uuid == b.uuid
       && a.path == b.path
       && a.value == b.value
+      && a.provenance == b.provenance
       && a.createdBy == b.createdBy
 
 data DeleteItemEventList = DeleteItemEventList
@@ -80,6 +88,7 @@ data DeleteItemEventList = DeleteItemEventList
   , path :: String
   , itemUuid :: U.UUID
   , itemTitle :: Maybe String
+  , provenance :: Maybe ProjectEventProvenance
   , createdBy :: Maybe UserSuggestion
   , createdAt :: UTCTime
   }
@@ -91,4 +100,5 @@ instance Eq DeleteItemEventList where
       && a.path == b.path
       && a.itemUuid == b.itemUuid
       && a.itemTitle == b.itemTitle
+      && a.provenance == b.provenance
       && a.createdBy == b.createdBy

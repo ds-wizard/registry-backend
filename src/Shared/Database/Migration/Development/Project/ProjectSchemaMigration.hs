@@ -115,6 +115,7 @@ createProjectEventTable = do
         \    value_type         value_type, \
         \    value              text[], \
         \    value_raw          jsonb, \
+        \    provenance         jsonb, \
         \    CONSTRAINT project_event_pk PRIMARY KEY (uuid), \
         \    CONSTRAINT project_event_created_by_fk FOREIGN KEY (created_by) REFERENCES user_entity(uuid) ON DELETE SET NULL, \
         \    CONSTRAINT project_event_project_uuid_fk FOREIGN KEY (project_uuid) REFERENCES project(uuid) ON DELETE CASCADE, \

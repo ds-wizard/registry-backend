@@ -96,6 +96,44 @@ _ERROR_VALIDATION__PROJECT_EVENT_VALUE_TYPE valueType =
 _ERROR_VALIDATION__PROJECT_EVENT_VALUE_VALIDATION validation =
   LocaleRecord "error.validation.project_event_value_validation" "Value doesn't pass the validation ('%s')" [validation]
 
+_ERROR_VALIDATION__PROJECT_EVENT_LOCKED_QUESTION sourcePath =
+  LocaleRecord "error.validation.project_event_locked_question" "Question is filled only from its integration question ('%s')" [sourcePath]
+
+_ERROR_VALIDATION__PROJECT_EVENT_PROVENANCE_SOURCE sourcePath integrationUuid =
+  LocaleRecord "error.validation.project_event_provenance_source" "Provenance source ('%s') isn't an integration question of the integration ('%s')" [sourcePath, U.toString integrationUuid]
+
+-- Project Prefill
+_ERROR_VALIDATION__PROJECT_PREFILL_SOURCE sourcePath =
+  LocaleRecord "error.validation.project_prefill_source" "Path ('%s') isn't an integration question of the project" [sourcePath]
+
+-- --------------------------------------
+-- WARNING
+-- --------------------------------------
+-- Prefill
+_WARNING_PREFILL__TEMPLATE_FAILED message =
+  LocaleRecord "warning.prefill.template_failed" "The prefill template failed: %s" [message]
+
+_WARNING_PREFILL__INVALID_JSON output =
+  LocaleRecord "warning.prefill.invalid_json" "The output isn't valid JSON: '%s'" [output]
+
+_WARNING_PREFILL__UNEXPECTED_JSON expected output =
+  LocaleRecord "warning.prefill.unexpected_json" "The output isn't %s: '%s'" [expected, output]
+
+_WARNING_PREFILL__UNKNOWN_ANSWER output questionTitle =
+  LocaleRecord "warning.prefill.unknown_answer" "'%s' isn't one of the answers of '%s'" [output, questionTitle]
+
+_WARNING_PREFILL__UNKNOWN_CHOICE choice questionTitle =
+  LocaleRecord "warning.prefill.unknown_choice" "'%s' isn't one of the choices of '%s'" [choice, questionTitle]
+
+_WARNING_PREFILL__CUSTOM_REPLY_DISABLED output questionTitle =
+  LocaleRecord "warning.prefill.custom_reply_disabled" "'%s' isn't an item and '%s' doesn't allow a custom reply" [output, questionTitle]
+
+_WARNING_PREFILL__REFERENCE_CLEARED questionTitle =
+  LocaleRecord "warning.prefill.reference_cleared" "The reference in '%s' will be cleared" [questionTitle]
+
+_WARNING_PREFILL__TOO_MANY_ITEMS limit =
+  LocaleRecord "warning.prefill.too_many_items" "Only the first %s new items are prefilled" [show limit]
+
 -- --------------------------------------
 -- SERVICE
 -- --------------------------------------

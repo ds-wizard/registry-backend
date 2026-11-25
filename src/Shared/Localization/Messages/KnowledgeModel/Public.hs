@@ -75,6 +75,18 @@ _ERROR_VALIDATION__KM_EVENT_OUT_OF_UNIT_RANGE value =
 _ERROR_VALIDATION__KM_EVENT_VALIDATION_VALUE_TYPE validation valueType =
   LocaleRecord "error.validation.km_event_validation_value_type" "'%s' cannot be used for a question of value type '%s'" [validation, valueType]
 
+_ERROR_VALIDATION__KM_EVENT_PREFILL_UNSUPPORTED_TARGET =
+  LocaleRecord "error.validation.km_event_prefill_unsupported_target" "Item select and file questions cannot be prefilled" []
+
+_ERROR_VALIDATION__KM_EVENT_PREFILL_INVALID_SOURCE sourceUuid =
+  LocaleRecord "error.validation.km_event_prefill_invalid_source" "'%s' is neither an integration question nor a prefilled list question" [sourceUuid]
+
+_ERROR_VALIDATION__KM_EVENT_PREFILL_OUT_OF_SCOPE sourceUuid =
+  LocaleRecord "error.validation.km_event_prefill_out_of_scope" "'%s' prefills only the other questions of its chapter, list item or answer and their follow-ups" [sourceUuid]
+
+_ERROR_VALIDATION__KM_EVENT_PREFILL_CHAIN uuid =
+  LocaleRecord "error.validation.km_event_prefill_chain" "The integration question '%s' cannot be both prefilled and a prefill source" [uuid]
+
 _ERROR_VALIDATION__KM_EVENT_REJECTED eventUuid =
   LocaleRecord "error.validation.km_event_rejected" "The event '%s' was rejected; reload the editor" [eventUuid]
 

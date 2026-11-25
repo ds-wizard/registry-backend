@@ -8,6 +8,7 @@ import qualified Data.UUID as U
 import Shared.Database.Migration.Development.KnowledgeModel.Data.AnswersAndFollowUpQuestions
 import Shared.Database.Migration.Development.KnowledgeModel.Data.Chapters
 import Shared.Database.Migration.Development.KnowledgeModel.Data.Choices
+import Shared.Database.Migration.Development.KnowledgeModel.Data.Event.KnowledgeModelPrefillEvents
 import Shared.Database.Migration.Development.KnowledgeModel.Data.Questions
 import Shared.Database.Migration.Development.User.Data.WizardUsers
 import Shared.Model.KnowledgeModel.KnowledgeModel
@@ -85,6 +86,18 @@ rQ1 =
       { value = StringReply {sValue = "Reply to 1st question"}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 0
+      , provenance = Nothing
+      }
+  )
+
+rQ1Prefilled :: ReplyTuple
+rQ1Prefilled =
+  ( fst rQ1
+  , Reply
+      { value = StringReply {sValue = "0000-0002-1825-0097"}
+      , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
+      , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 25
+      , provenance = Just rQ9Provenance
       }
   )
 
@@ -95,6 +108,7 @@ rQ1Updated =
       { value = StringReply {sValue = "Updated Reply to 1st question"}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 1
+      , provenance = Nothing
       }
   )
 
@@ -105,6 +119,7 @@ rQ2 =
       { value = AnswerReply {aValue = q2_answerYes.uuid}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 2
+      , provenance = Nothing
       }
   )
 
@@ -115,6 +130,7 @@ rQ2_aYes_fuQ1 =
       { value = AnswerReply {aValue = q2_aYes_fuq1_answerNo.uuid}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 3
+      , provenance = Nothing
       }
   )
 
@@ -132,6 +148,7 @@ unused_rQ2_aYes_fuQ1_aYes_fuq2 =
       { value = AnswerReply {aValue = q2_aYes_fuq1_aYes_fuq2_answerNo.uuid}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 4
+      , provenance = Nothing
       }
   )
 
@@ -142,6 +159,7 @@ rQ3 =
       { value = AnswerReply {aValue = q3_answerNo.uuid}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 5
+      , provenance = Nothing
       }
   )
 
@@ -153,6 +171,7 @@ rQ4 =
       { value = ItemListReply {ilValue = [rQ4_it1, rQ4_it2]}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 6
+      , provenance = Nothing
       }
   )
 
@@ -166,6 +185,7 @@ rQ4WithDeletedItem =
       { value = ItemListReply {ilValue = [rQ4_it2]}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 23
+      , provenance = Nothing
       }
   )
 
@@ -176,6 +196,7 @@ rQ4_it1_q5 =
       { value = ItemListReply {ilValue = [rQ4_it1_q5_it1]}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 7
+      , provenance = Nothing
       }
   )
 
@@ -189,6 +210,7 @@ rQ4_it1_q5WithDeletedItem =
       { value = ItemListReply {ilValue = []}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 24
+      , provenance = Nothing
       }
   )
 
@@ -206,6 +228,7 @@ rQ4_it1_q5_it1_question7 =
       { value = StringReply {sValue = "Ai1: q5: Ai1: Reply to 7th question"}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 8
+      , provenance = Nothing
       }
   )
 
@@ -223,6 +246,7 @@ rQ4_it1_q5_it1_question8 =
       { value = StringReply {sValue = "Ai1: q5: Ai1: Reply to 8th question"}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 9
+      , provenance = Nothing
       }
   )
 
@@ -233,6 +257,7 @@ rQ4_it1_q6 =
       { value = AnswerReply {aValue = q4_it1_q6_answerNo.uuid}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 10
+      , provenance = Nothing
       }
   )
 
@@ -247,6 +272,7 @@ rQ4_it2_q5 =
       { value = ItemListReply {ilValue = []}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 11
+      , provenance = Nothing
       }
   )
 
@@ -257,6 +283,7 @@ rQ4_it2_q6 =
       { value = AnswerReply {aValue = q4_it1_q6_answerNo.uuid}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 12
+      , provenance = Nothing
       }
   )
 
@@ -268,6 +295,7 @@ rQ9 =
       { value = IntegrationReply {iValue = r9IntType}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 13
+      , provenance = Nothing
       }
   )
 
@@ -277,6 +305,27 @@ r9IntType = PlainType rQ9Value
 rQ9Value :: String
 rQ9Value = "Plain reply to 9st question"
 
+rQ9Provenance :: ProjectEventProvenance
+rQ9Provenance = PrefillProvenanceType {sourcePath = fst rQ9, integrationUuid = question9.integrationUuid}
+
+chapterSourceQuestionPath :: String
+chapterSourceQuestionPath = createReplyKey [chapter1.uuid, chapterSourceQuestionUuid]
+
+chapterSourceProvenance :: ProjectEventProvenance
+chapterSourceProvenance = PrefillProvenanceType {sourcePath = chapterSourceQuestionPath, integrationUuid = question9.integrationUuid}
+
+listSourceQuestionPath :: String
+listSourceQuestionPath = createReplyKey [chapter2.uuid, listSourceQuestionUuid]
+
+listSourceProvenance :: ProjectEventProvenance
+listSourceProvenance = PrefillProvenanceType {sourcePath = listSourceQuestionPath, integrationUuid = question15.integrationUuid}
+
+itemSourceQuestionPath :: String
+itemSourceQuestionPath = createReplyKey [chapter2.uuid, question4.uuid, rQ4_it1, q4_it1_question5.uuid, rQ4_it1_q5_it1, itemSourceQuestionUuid]
+
+itemSourceProvenance :: ProjectEventProvenance
+itemSourceProvenance = PrefillProvenanceType {sourcePath = itemSourceQuestionPath, integrationUuid = question15.integrationUuid}
+
 rQ9WithNewType :: ReplyTuple
 rQ9WithNewType =
   ( createReplyKey [chapter3.uuid, question9.uuid]
@@ -284,6 +333,7 @@ rQ9WithNewType =
       { value = StringReply {sValue = rQ9Value}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 14
+      , provenance = Nothing
       }
   )
 
@@ -295,5 +345,18 @@ rQ10 =
       { value = MultiChoiceReply {mcValue = [q11_choice2.uuid]}
       , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
       , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 16
+      , provenance = Nothing
+      }
+  )
+
+-- ------------------------------------------------------------------------
+rQ13 :: ReplyTuple
+rQ13 =
+  ( createReplyKey [chapter3.uuid, question13.uuid]
+  , Reply
+      { value = ItemSelectReply {isValue = rQ4_it1}
+      , createdBy = Just . UM.toSuggestion . UM.toSimple $ userAlbert
+      , createdAt = UTCTime (fromJust $ fromGregorianValid 2018 1 21) 26
+      , provenance = Nothing
       }
   )

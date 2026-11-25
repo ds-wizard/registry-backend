@@ -42,7 +42,7 @@ A result of a read tool marked `truncated` carries a `cursor`: repeat the call w
 
 knowledgeModelMetamodelGuide :: String
 knowledgeModelMetamodelGuide =
-  [r|# Knowledge model metamodel (version 20)
+  [r|# Knowledge model metamodel (version 21)
 
 A knowledge model is a tree of entities. Every entity has a `uuid`; a parent keeps the ordered lists of the UUIDs of its children, and `entities` holds every entity once, grouped by kind (`chapters`, `questions`, `answers`, `choices`, `experts`, `references`, `integrations`, `tags`, `metrics`, `phases`, `resourceCollections`, `resourcePages`). Texts are Markdown. `annotations` is a list of `{"key": ..., "value": ...}` pairs on every entity; templates and integrations can read them, the questionnaire ignores them.
 
@@ -74,6 +74,12 @@ Validations of a value question are objects with `type` and, where it applies, `
 - `DomainQuestionValidation` (a domain) for e-mails and URLs;
 - `MinNumberQuestionValidation`, `MaxNumberQuestionValidation` for numbers;
 - `FromDateQuestionValidation`, `ToDateQuestionValidation`, `FromDateTimeQuestionValidation`, `ToDateTimeQuestionValidation`, `FromTimeQuestionValidation`, `ToTimeQuestionValidation` for dates and times.
+
+Every question has `prefill`, `null` or `{"sourceQuestionUuid": ..., "template": ..., "integrationOnly": ...}`: the question is filled from the item the user picks in the source question.
+- The source is an integration question, or a list question with its own `prefill` for the questions of its items. It reaches the other questions of its chapter, list item or answer and their follow-ups at any depth, but never the questions inside the items of a list question; a list source reaches the questions of its items instead.
+- `template` is a Jinja template with `item`: the `raw` JSON of the picked item, or one element of the array a prefilled list question rendered. Its output is read by the type of the question: a value question takes the trimmed text (which must pass its validations), an options question an answer UUID, a multi-choice question a JSON array of choice UUIDs, an integration question a JSON object `{"value": ..., "raw": ...}` or plain text if its integration allows a custom reply, a list question a JSON array with one new item per element. Empty output (blank text or `[]`) means no value. Item select and file questions cannot be prefilled.
+- An integration question cannot be both prefilled and a prefill source, so a prefilled reply never prefills further.
+- `integrationOnly: true` makes the question read-only in the questionnaire: it is set or cleared only through its source, and a locked list replaces its items instead of appending. It applies only in projects that include the source.
 
 Packages: publishing an editor creates a knowledge model package with an `id` and a `version` (`major.minor.patch`), which must be higher than the latest version of the same id. An editor starts empty, as a new version of a package, or as a fork of another package; a fork follows its parent through knowledge model migrations.
 |]
@@ -115,6 +121,7 @@ The batch is refused, with the event index, the field and the reason of every er
 - an `Add*` event reuses the UUID of an existing entity, or an `Edit*`, `Delete*` or `Move*` event targets a missing one, or a move would put an entity inside itself;
 - a referenced tag, phase, integration, list question (`listQuestionUuid` must point to a list question), metric, cross-reference target or resource page does not exist;
 - a required text is empty, a URL or an e-mail is invalid, a regular expression does not compile, a minimum is greater than its maximum, a measure or a weight is outside 0 to 1, or a validation does not fit the value type.
+- a `prefill` is set on an item select or file question, its `sourceQuestionUuid` is not a question, the source is neither an integration question nor a list question with its own `prefill`, the question lies outside the scope of the source, or an integration question would be both prefilled and a prefill source.
 |]
 
 documentTemplateStructureGuide :: String
@@ -173,7 +180,7 @@ The `jinja` step receives the document context as `ctx`, a JSON object of metamo
 - `document` (set when a document is generated): `uuid`, `name`, `documentTemplate` (`uuid`, `id`, `version`, `workspaceUuid`), `format` (`uuid`, `name`), `language`, `locale`, `preview`, `eventUuid`, `createdBy`, `createdAt`.
 - `config`: `clientUrl`, `appTitle`, `primaryColor`, `logoUrl`; the document worker adds `serviceName`, `serviceNameShort`, `serviceUrl` and `serviceDomainName`.
 
-`replies` maps a reply path to `{"value": {"type": ..., "value": ...}, "createdBy": ..., "createdAt": ...}`. A path joins UUIDs with `.`: the chapter and the question (`<chapter>.<question>`), then for a follow-up the chosen answer and the follow-up question (`<chapter>.<question>.<answer>.<followUp>`), and for a question of a list item the item and the question (`<chapter>.<list>.<item>.<question>`). Reply types:
+`replies` maps a reply path to `{"value": {"type": ..., "value": ...}, "createdBy": ..., "createdAt": ..., "provenance": ...}`. A path joins UUIDs with `.`: the chapter and the question (`<chapter>.<question>`), then for a follow-up the chosen answer and the follow-up question (`<chapter>.<question>.<answer>.<followUp>`), and for a question of a list item the item and the question (`<chapter>.<list>.<item>.<question>`). Reply types:
 - `StringReply`: the text of a value question;
 - `AnswerReply`: the UUID of the chosen answer;
 - `MultiChoiceReply`: the UUIDs of the chosen choices;
@@ -181,6 +188,8 @@ The `jinja` step receives the document context as `ctx`, a JSON object of metamo
 - `IntegrationReply`: `{"type": "PlainType", "value": ...}` for a custom reply, or `{"type": "IntegrationType", "value": ..., "raw": ...}` for an item of the integration;
 - `ItemSelectReply`: the UUID of the selected item;
 - `FileReply`: the UUID of a file in `files`.
+
+Every reply carries `provenance`: `null`, or `{"type": "PrefillProvenanceType", "sourcePath": ..., "integrationUuid": ...}` when it was filled from an item picked in the integration question at `sourcePath`. A question whose `prefill` has `integrationOnly: true` (answered only from the integration) changes only through its source in the Wizard: `set_project_replies` refuses to set or clear it while the project includes the source.
 
 `{% set dc = ctx|to_context_obj %}` builds the object model of the document worker with `snake_case` attributes: `dc.workspace`, `dc.project`, `dc.km_editor`, `dc.questionnaire` (with `replies`, `phase`, `report`, `files`, `versions`), `dc.km` (with `dc.km.entities`, or `dc.km.e` for short), `dc.km_package`, `dc.document` and `dc.config`.
 |]

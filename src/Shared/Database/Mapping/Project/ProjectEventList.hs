@@ -2,6 +2,7 @@ module Shared.Database.Mapping.Project.ProjectEventList where
 
 import Data.Maybe (fromJust, listToMaybe)
 import Database.PostgreSQL.Simple
+import Database.PostgreSQL.Simple.FromField
 import Database.PostgreSQL.Simple.FromRow
 
 import Shared.Database.Mapping.Project.ProjectEvent
@@ -18,6 +19,7 @@ instance FromRow ProjectEventList where
     valueType <- field
     valueText <- fieldValueText
     mValueRaw <- field
+    provenance <- fieldWith (optionalField fromJSONField)
     createdBy <- fieldUserSuggestion'
     case aType of
       SetReplyEventType -> do
@@ -26,6 +28,7 @@ instance FromRow ProjectEventList where
             { uuid = uuid
             , path = fromJust mPath
             , value = parseValue valueType valueText mValueRaw
+            , provenance = provenance
             , createdBy = createdBy
             , createdAt = createdAt
             }
@@ -37,6 +40,7 @@ instance FromRow ProjectEventList where
           SetPhaseEventList
             { uuid = uuid
             , phaseUuid = parsePhaseUuid valueText
+            , provenance = provenance
             , createdBy = createdBy
             , createdAt = createdAt
             }
@@ -46,6 +50,7 @@ instance FromRow ProjectEventList where
             { uuid = uuid
             , path = fromJust mPath
             , value = fmap u' valueText
+            , provenance = provenance
             , createdBy = createdBy
             , createdAt = createdAt
             }
@@ -56,6 +61,7 @@ instance FromRow ProjectEventList where
             , path = fromJust mPath
             , itemUuid = u' . head $ valueText
             , itemTitle = listToMaybe . drop 1 $ valueText
+            , provenance = provenance
             , createdBy = createdBy
             , createdAt = createdAt
             }

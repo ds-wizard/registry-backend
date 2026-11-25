@@ -57,7 +57,7 @@ toDetailDTO editor kmEditorEvents kmEditorReplies mPreviousPackage knowledgeMode
     , previousPackage = fmap KMP.toSimple mPreviousPackage
     , forkOfPackage = fmap toSimpleDTO mForkOfPackage
     , events = fmap (\KnowledgeModelEditorEvent {..} -> KnowledgeModelEvent {..}) kmEditorEvents
-    , replies = M.fromList . fmap (\KnowledgeModelEditorReply {..} -> (path, Reply {..})) $ kmEditorReplies
+    , replies = toReplies kmEditorReplies
     , knowledgeModel = knowledgeModel
     , createdBy = editor.createdBy
     , createdAt = editor.createdAt
@@ -152,4 +152,12 @@ toReplies :: [KnowledgeModelEditorReply] -> M.Map String Reply
 toReplies = M.fromList . fmap toReply
 
 toReply :: KnowledgeModelEditorReply -> (String, Reply)
-toReply KnowledgeModelEditorReply {..} = (path, Reply {..})
+toReply reply =
+  ( reply.path
+  , Reply
+      { value = reply.value
+      , createdBy = reply.createdBy
+      , createdAt = reply.createdAt
+      , provenance = Nothing
+      }
+  )

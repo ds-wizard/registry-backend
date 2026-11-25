@@ -28,6 +28,7 @@ data AddOptionsQuestionEvent = AddOptionsQuestionEvent
   , requiredPhaseUuid :: Maybe U.UUID
   , annotations :: [MapEntry String String]
   , tagUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   }
   deriving (Show, Eq, Generic)
 
@@ -39,6 +40,7 @@ data AddMultiChoiceQuestionEvent = AddMultiChoiceQuestionEvent
   , requiredPhaseUuid :: Maybe U.UUID
   , annotations :: [MapEntry String String]
   , tagUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   }
   deriving (Show, Eq, Generic)
 
@@ -50,6 +52,7 @@ data AddListQuestionEvent = AddListQuestionEvent
   , requiredPhaseUuid :: Maybe U.UUID
   , annotations :: [MapEntry String String]
   , tagUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   }
   deriving (Show, Eq, Generic)
 
@@ -61,6 +64,7 @@ data AddValueQuestionEvent = AddValueQuestionEvent
   , requiredPhaseUuid :: Maybe U.UUID
   , annotations :: [MapEntry String String]
   , tagUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   , valueType :: QuestionValueType
   , validations :: [QuestionValidation]
   }
@@ -74,6 +78,7 @@ data AddIntegrationQuestionEvent = AddIntegrationQuestionEvent
   , requiredPhaseUuid :: Maybe U.UUID
   , annotations :: [MapEntry String String]
   , tagUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   , integrationUuid :: U.UUID
   , variables :: M.Map String String
   }
@@ -87,6 +92,7 @@ data AddItemSelectQuestionEvent = AddItemSelectQuestionEvent
   , requiredPhaseUuid :: Maybe U.UUID
   , annotations :: [MapEntry String String]
   , tagUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   , listQuestionUuid :: Maybe U.UUID
   }
   deriving (Show, Eq, Generic)
@@ -99,6 +105,7 @@ data AddFileQuestionEvent = AddFileQuestionEvent
   , requiredPhaseUuid :: Maybe U.UUID
   , annotations :: [MapEntry String String]
   , tagUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   , maxSize :: Maybe Int
   , fileTypes :: Maybe String
   }
@@ -127,6 +134,7 @@ data EditOptionsQuestionEvent = EditOptionsQuestionEvent
   , tagUuids :: EventField [U.UUID]
   , expertUuids :: EventField [U.UUID]
   , referenceUuids :: EventField [U.UUID]
+  , prefill :: EventField (Maybe QuestionPrefill)
   , answerUuids :: EventField [U.UUID]
   }
   deriving (Show, Eq, Generic)
@@ -141,6 +149,7 @@ data EditMultiChoiceQuestionEvent = EditMultiChoiceQuestionEvent
   , tagUuids :: EventField [U.UUID]
   , expertUuids :: EventField [U.UUID]
   , referenceUuids :: EventField [U.UUID]
+  , prefill :: EventField (Maybe QuestionPrefill)
   , choiceUuids :: EventField [U.UUID]
   }
   deriving (Show, Eq, Generic)
@@ -155,6 +164,7 @@ data EditListQuestionEvent = EditListQuestionEvent
   , tagUuids :: EventField [U.UUID]
   , expertUuids :: EventField [U.UUID]
   , referenceUuids :: EventField [U.UUID]
+  , prefill :: EventField (Maybe QuestionPrefill)
   , itemTemplateQuestionUuids :: EventField [U.UUID]
   }
   deriving (Show, Eq, Generic)
@@ -169,6 +179,7 @@ data EditValueQuestionEvent = EditValueQuestionEvent
   , tagUuids :: EventField [U.UUID]
   , expertUuids :: EventField [U.UUID]
   , referenceUuids :: EventField [U.UUID]
+  , prefill :: EventField (Maybe QuestionPrefill)
   , valueType :: EventField QuestionValueType
   , validations :: EventField [QuestionValidation]
   }
@@ -184,6 +195,7 @@ data EditIntegrationQuestionEvent = EditIntegrationQuestionEvent
   , tagUuids :: EventField [U.UUID]
   , expertUuids :: EventField [U.UUID]
   , referenceUuids :: EventField [U.UUID]
+  , prefill :: EventField (Maybe QuestionPrefill)
   , integrationUuid :: EventField U.UUID
   , variables :: EventField (M.Map String String)
   }
@@ -199,6 +211,7 @@ data EditItemSelectQuestionEvent = EditItemSelectQuestionEvent
   , tagUuids :: EventField [U.UUID]
   , expertUuids :: EventField [U.UUID]
   , referenceUuids :: EventField [U.UUID]
+  , prefill :: EventField (Maybe QuestionPrefill)
   , listQuestionUuid :: EventField (Maybe U.UUID)
   }
   deriving (Show, Eq, Generic)
@@ -213,6 +226,7 @@ data EditFileQuestionEvent = EditFileQuestionEvent
   , tagUuids :: EventField [U.UUID]
   , expertUuids :: EventField [U.UUID]
   , referenceUuids :: EventField [U.UUID]
+  , prefill :: EventField (Maybe QuestionPrefill)
   , maxSize :: EventField (Maybe Int)
   , fileTypes :: EventField (Maybe String)
   }

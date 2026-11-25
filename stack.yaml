@@ -29,6 +29,7 @@ extra-deps:
       - lib/services/amazonka-cloudwatch-events
       - lib/services/amazonka-cloudwatch-logs
       - lib/services/amazonka-lambda
+      - lib/services/amazonka-sesv2
       - lib/services/amazonka-sso
       - lib/services/amazonka-sts
   - cryptostore-0.5.0.0@sha256:56173cf3adba00c218f1f110d008233660e1cd1538d07124b93c1b7f0ed68b3e,4705

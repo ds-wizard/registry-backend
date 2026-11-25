@@ -21,6 +21,10 @@ class HasRequiredPhaseUuid' entity where
   getRequiredPhaseUuid :: entity -> Maybe U.UUID
   setRequiredPhaseUuid :: entity -> Maybe U.UUID -> entity
 
+class HasPrefill' entity where
+  getPrefill :: entity -> Maybe QuestionPrefill
+  setPrefill :: entity -> Maybe QuestionPrefill -> entity
+
 class HasTagUuids' entity where
   getTagUuids :: entity -> [U.UUID]
   setTagUuids :: entity -> [U.UUID] -> entity

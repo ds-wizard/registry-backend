@@ -26,6 +26,7 @@ data SetReplyEventDTO = SetReplyEventDTO
   { uuid :: U.UUID
   , path :: String
   , value :: ReplyValue
+  , provenance :: Maybe ProjectEventProvenance
   , createdBy :: Maybe UserSuggestion
   , createdAt :: UTCTime
   }
@@ -36,11 +37,13 @@ instance Eq SetReplyEventDTO where
     a.uuid == b.uuid
       && a.path == b.path
       && a.value == b.value
+      && a.provenance == b.provenance
       && a.createdBy == b.createdBy
 
 data ClearReplyEventDTO = ClearReplyEventDTO
   { uuid :: U.UUID
   , path :: String
+  , provenance :: Maybe ProjectEventProvenance
   , createdBy :: Maybe UserSuggestion
   , createdAt :: UTCTime
   }
@@ -50,11 +53,13 @@ instance Eq ClearReplyEventDTO where
   a == b =
     a.uuid == b.uuid
       && a.path == b.path
+      && a.provenance == b.provenance
       && a.createdBy == b.createdBy
 
 data SetPhaseEventDTO = SetPhaseEventDTO
   { uuid :: U.UUID
   , phaseUuid :: Maybe U.UUID
+  , provenance :: Maybe ProjectEventProvenance
   , createdBy :: Maybe UserSuggestion
   , createdAt :: UTCTime
   }
@@ -64,12 +69,14 @@ instance Eq SetPhaseEventDTO where
   a == b =
     a.uuid == b.uuid
       && a.phaseUuid == b.phaseUuid
+      && a.provenance == b.provenance
       && a.createdBy == b.createdBy
 
 data SetLabelsEventDTO = SetLabelsEventDTO
   { uuid :: U.UUID
   , path :: String
   , value :: [U.UUID]
+  , provenance :: Maybe ProjectEventProvenance
   , createdBy :: Maybe UserSuggestion
   , createdAt :: UTCTime
   }
@@ -80,6 +87,7 @@ instance Eq SetLabelsEventDTO where
     a.uuid == b.uuid
       && a.path == b.path
       && a.value == b.value
+      && a.provenance == b.provenance
       && a.createdBy == b.createdBy
 
 data DeleteItemEventDTO = DeleteItemEventDTO
@@ -87,6 +95,7 @@ data DeleteItemEventDTO = DeleteItemEventDTO
   , path :: String
   , itemUuid :: U.UUID
   , itemTitle :: Maybe String
+  , provenance :: Maybe ProjectEventProvenance
   , createdBy :: Maybe UserSuggestion
   , createdAt :: UTCTime
   }
@@ -98,6 +107,7 @@ instance Eq DeleteItemEventDTO where
       && a.path == b.path
       && a.itemUuid == b.itemUuid
       && a.itemTitle == b.itemTitle
+      && a.provenance == b.provenance
       && a.createdBy == b.createdBy
 
 data ResolveCommentThreadEventDTO = ResolveCommentThreadEventDTO

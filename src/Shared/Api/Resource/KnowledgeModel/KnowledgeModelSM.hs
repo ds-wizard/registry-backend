@@ -39,6 +39,9 @@ instance ToSchema QuestionValueType
 
 instance ToSchema Question
 
+instance ToSchema QuestionPrefill where
+  declareNamedSchema = toSwagger question15Prefill
+
 -- --------------------------------------------------------------------
 instance ToSchema OptionsQuestion where
   declareNamedSchema = toSwaggerWithType "questionType" question2

@@ -73,6 +73,7 @@ instance ToRow ProjectEvent where
         , toField tenantUuid
         ]
           ++ values
+          ++ [toProvenanceField provenance]
   toRow (ClearReplyEvent' ClearReplyEvent {..}) =
     [ toField uuid
     , toField ClearReplyEventType
@@ -84,6 +85,7 @@ instance ToRow ProjectEvent where
     , toField (Nothing :: Maybe String)
     , toField (Nothing :: Maybe String)
     , toField (Nothing :: Maybe String)
+    , toProvenanceField provenance
     ]
   toRow (SetPhaseEvent' SetPhaseEvent {..}) =
     [ toField uuid
@@ -98,6 +100,7 @@ instance ToRow ProjectEvent where
         Just pUuid -> toField . PGArray $ [pUuid]
         Nothing -> toField . PGArray $ ([] :: [U.UUID])
     , toField (Nothing :: Maybe String)
+    , toProvenanceField provenance
     ]
   toRow (SetLabelsEvent' SetLabelsEvent {..}) =
     [ toField uuid
@@ -110,6 +113,7 @@ instance ToRow ProjectEvent where
     , toField (Nothing :: Maybe String)
     , toField . PGArray $ value
     , toField (Nothing :: Maybe String)
+    , toProvenanceField provenance
     ]
   toRow (DeleteItemEvent' DeleteItemEvent {..}) =
     [ toField uuid
@@ -122,6 +126,7 @@ instance ToRow ProjectEvent where
     , toField (Nothing :: Maybe String)
     , toField . PGArray $ U.toString itemUuid : maybeToList itemTitle
     , toField (Nothing :: Maybe String)
+    , toProvenanceField provenance
     ]
 
 instance FromRow ProjectEvent where
@@ -136,6 +141,7 @@ instance FromRow ProjectEvent where
     valueType <- field
     valueText <- fieldValueText
     mValueRaw <- field
+    provenance <- fieldWith (optionalField fromJSONField)
     case aType of
       SetReplyEventType -> do
         return . SetReplyEvent' $
@@ -143,6 +149,7 @@ instance FromRow ProjectEvent where
             { uuid = uuid
             , path = fromJust mPath
             , value = parseValue valueType valueText mValueRaw
+            , provenance = provenance
             , projectUuid = projectUuid
             , tenantUuid = tenantUuid
             , createdBy = createdBy
@@ -159,6 +166,7 @@ instance FromRow ProjectEvent where
                 case valueText of
                   [value] -> Just . u' $ value
                   _ -> Nothing
+            , provenance = provenance
             , projectUuid = projectUuid
             , tenantUuid = tenantUuid
             , createdBy = createdBy
@@ -170,6 +178,7 @@ instance FromRow ProjectEvent where
             { uuid = uuid
             , path = fromJust mPath
             , value = fmap u' valueText
+            , provenance = provenance
             , projectUuid = projectUuid
             , tenantUuid = tenantUuid
             , createdBy = createdBy
@@ -182,11 +191,15 @@ instance FromRow ProjectEvent where
             , path = fromJust mPath
             , itemUuid = u' . head $ valueText
             , itemTitle = listToMaybe . drop 1 $ valueText
+            , provenance = provenance
             , projectUuid = projectUuid
             , tenantUuid = tenantUuid
             , createdBy = createdBy
             , createdAt = createdAt
             }
+
+toProvenanceField :: Maybe ProjectEventProvenance -> Action
+toProvenanceField = maybe (toField Null) toJSONField
 
 parseValue valueType valueText mValueRaw =
   case valueType of

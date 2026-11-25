@@ -14,6 +14,7 @@ toProjectPhaseEvent phaseEventUuid kmPhaseUuid projectUuid tenantUuid mCurrentUs
     SetPhaseEvent
       { uuid = phaseEventUuid
       , phaseUuid = kmPhaseUuid
+      , provenance = Nothing
       , projectUuid = projectUuid
       , tenantUuid = tenantUuid
       , createdBy = fmap (.uuid) mCurrentUserUuid

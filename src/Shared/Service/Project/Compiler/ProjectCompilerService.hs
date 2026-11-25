@@ -29,7 +29,13 @@ applyEvent projectContent (DeleteItemEventList' event) =
     , labels = deleteItemReplies event.path event.itemUuid projectContent.labels
     }
   where
-    removeFromReply reply = Reply {value = removeItem event.itemUuid reply.value, createdBy = event.createdBy, createdAt = event.createdAt}
+    removeFromReply reply =
+      Reply
+        { value = removeItem event.itemUuid reply.value
+        , createdBy = event.createdBy
+        , createdAt = event.createdAt
+        , provenance = event.provenance
+        }
 
 deleteItemReplies :: String -> U.UUID -> M.Map String a -> M.Map String a
 deleteItemReplies path itemUuid = M.filterWithKey (\key _ -> not (itemPrefix `L.isPrefixOf` key))

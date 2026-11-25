@@ -160,6 +160,19 @@ packages:
     subdir: lib/services/amazonka-lambda
     url: https://github.com/brendanhay/amazonka/archive/f3a7fca02fdbb832cc348e991983b1465225d50c.tar.gz
 - completed:
+    name: amazonka-sesv2
+    pantry-tree:
+      sha256: 6b6d1ee326472112094f684e4263985b0b13e9f91b1d8fc9584ec24c2c119cee
+      size: 31537
+    sha256: 06f5e8430080e5a46e4489e12978725f4b01cfb896450a12a01bcde88168c7f2
+    size: 34855734
+    subdir: lib/services/amazonka-sesv2
+    url: https://github.com/brendanhay/amazonka/archive/f3a7fca02fdbb832cc348e991983b1465225d50c.tar.gz
+    version: '2.0'
+  original:
+    subdir: lib/services/amazonka-sesv2
+    url: https://github.com/brendanhay/amazonka/archive/f3a7fca02fdbb832cc348e991983b1465225d50c.tar.gz
+- completed:
     name: amazonka-sso
     pantry-tree:
       sha256: c4575f7b7cf61c3de65e43d0d77a14dfa14c47ebff5f1a3dcd2f6e1313aaaf0a

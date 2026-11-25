@@ -11,6 +11,7 @@ instance SimpleEventSquash EditQuestionEvent where
         || isChanged (.tagUuids) event
         || isChanged (.expertUuids) event
         || isChanged (.referenceUuids) event
+        || isChanged (.prefill) event
         || isChanged (.answerUuids) event
   isSimpleEventSquashApplicable (EditMultiChoiceQuestionEvent' event) =
     not $
@@ -18,6 +19,7 @@ instance SimpleEventSquash EditQuestionEvent where
         || isChanged (.tagUuids) event
         || isChanged (.expertUuids) event
         || isChanged (.referenceUuids) event
+        || isChanged (.prefill) event
         || isChanged (.choiceUuids) event
   isSimpleEventSquashApplicable (EditListQuestionEvent' event) =
     not $
@@ -25,6 +27,7 @@ instance SimpleEventSquash EditQuestionEvent where
         || isChanged (.tagUuids) event
         || isChanged (.expertUuids) event
         || isChanged (.referenceUuids) event
+        || isChanged (.prefill) event
         || isChanged (.itemTemplateQuestionUuids) event
   isSimpleEventSquashApplicable (EditValueQuestionEvent' event) =
     not $
@@ -32,12 +35,14 @@ instance SimpleEventSquash EditQuestionEvent where
         || isChanged (.tagUuids) event
         || isChanged (.expertUuids) event
         || isChanged (.referenceUuids) event
+        || isChanged (.prefill) event
   isSimpleEventSquashApplicable (EditIntegrationQuestionEvent' event) =
     not $
       isChanged (.requiredPhaseUuid) event
         || isChanged (.tagUuids) event
         || isChanged (.expertUuids) event
         || isChanged (.referenceUuids) event
+        || isChanged (.prefill) event
         || isChanged (.integrationUuid) event
   isSimpleEventSquashApplicable (EditItemSelectQuestionEvent' event) =
     not $
@@ -45,6 +50,7 @@ instance SimpleEventSquash EditQuestionEvent where
         || isChanged (.tagUuids) event
         || isChanged (.expertUuids) event
         || isChanged (.referenceUuids) event
+        || isChanged (.prefill) event
         || isChanged (.listQuestionUuid) event
   isSimpleEventSquashApplicable (EditFileQuestionEvent' event) =
     not $
@@ -52,6 +58,7 @@ instance SimpleEventSquash EditQuestionEvent where
         || isChanged (.tagUuids) event
         || isChanged (.expertUuids) event
         || isChanged (.referenceUuids) event
+        || isChanged (.prefill) event
 
   --  --------------------------------------
   isReorderEventSquashApplicable (previousEvent, _) (newEvent, _) = previousEvent.entityUuid == newEvent.entityUuid
@@ -79,6 +86,7 @@ instance SimpleEventSquash EditQuestionEvent where
             , tagUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.tagUuids)
             , expertUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.expertUuids)
             , referenceUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.referenceUuids)
+            , prefill = applyValue oldContent newContent (.prefill)
             , answerUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.answerUuids)
             }
   simpleSquashEvent mPreviousEvent (oldEvent, EditMultiChoiceQuestionEvent' oldContent) (newEvent, EditMultiChoiceQuestionEvent' newContent) =
@@ -93,6 +101,7 @@ instance SimpleEventSquash EditQuestionEvent where
             , tagUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.tagUuids)
             , expertUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.expertUuids)
             , referenceUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.referenceUuids)
+            , prefill = applyValue oldContent newContent (.prefill)
             , choiceUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.choiceUuids)
             }
   simpleSquashEvent mPreviousEvent (oldEvent, EditListQuestionEvent' oldContent) (newEvent, EditListQuestionEvent' newContent) =
@@ -107,6 +116,7 @@ instance SimpleEventSquash EditQuestionEvent where
             , tagUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.tagUuids)
             , expertUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.expertUuids)
             , referenceUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.referenceUuids)
+            , prefill = applyValue oldContent newContent (.prefill)
             , itemTemplateQuestionUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.itemTemplateQuestionUuids)
             }
   simpleSquashEvent mPreviousEvent (oldEvent, EditValueQuestionEvent' oldContent) (newEvent, EditValueQuestionEvent' newContent) =
@@ -121,6 +131,7 @@ instance SimpleEventSquash EditQuestionEvent where
             , tagUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.tagUuids)
             , expertUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.expertUuids)
             , referenceUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.referenceUuids)
+            , prefill = applyValue oldContent newContent (.prefill)
             , valueType = applyValue oldContent newContent (.valueType)
             , validations = applyValue oldContent newContent (.validations)
             }
@@ -136,6 +147,7 @@ instance SimpleEventSquash EditQuestionEvent where
             , tagUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.tagUuids)
             , expertUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.expertUuids)
             , referenceUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.referenceUuids)
+            , prefill = applyValue oldContent newContent (.prefill)
             , integrationUuid = applyValue oldContent newContent (.integrationUuid)
             , variables = applyValue oldContent newContent (.variables)
             }
@@ -151,6 +163,7 @@ instance SimpleEventSquash EditQuestionEvent where
             , tagUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.tagUuids)
             , expertUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.expertUuids)
             , referenceUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.referenceUuids)
+            , prefill = applyValue oldContent newContent (.prefill)
             , listQuestionUuid = applyValue oldContent newContent (.listQuestionUuid)
             }
   simpleSquashEvent mPreviousEvent (oldEvent, EditFileQuestionEvent' oldContent) (newEvent, EditFileQuestionEvent' newContent) =
@@ -165,6 +178,7 @@ instance SimpleEventSquash EditQuestionEvent where
             , tagUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.tagUuids)
             , expertUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.expertUuids)
             , referenceUuids = applyValueIfSameEntity mPreviousEvent (oldEvent, oldContent) (newEvent, newContent) (.referenceUuids)
+            , prefill = applyValue oldContent newContent (.prefill)
             , maxSize = applyValue oldContent newContent (.maxSize)
             , fileTypes = applyValue oldContent newContent (.fileTypes)
             }

@@ -72,6 +72,13 @@ data Question
   | FileQuestion' FileQuestion
   deriving (Show, Eq, Generic)
 
+data QuestionPrefill = QuestionPrefill
+  { sourceQuestionUuid :: U.UUID
+  , template :: String
+  , integrationOnly :: Bool
+  }
+  deriving (Show, Eq, Generic)
+
 data OptionsQuestion = OptionsQuestion
   { uuid :: U.UUID
   , title :: String
@@ -81,6 +88,7 @@ data OptionsQuestion = OptionsQuestion
   , tagUuids :: [U.UUID]
   , expertUuids :: [U.UUID]
   , referenceUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   , answerUuids :: [U.UUID]
   }
   deriving (Show, Eq, Generic)
@@ -94,6 +102,7 @@ data MultiChoiceQuestion = MultiChoiceQuestion
   , tagUuids :: [U.UUID]
   , expertUuids :: [U.UUID]
   , referenceUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   , choiceUuids :: [U.UUID]
   }
   deriving (Show, Eq, Generic)
@@ -107,6 +116,7 @@ data ListQuestion = ListQuestion
   , tagUuids :: [U.UUID]
   , expertUuids :: [U.UUID]
   , referenceUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   , itemTemplateQuestionUuids :: [U.UUID]
   }
   deriving (Show, Eq, Generic)
@@ -120,6 +130,7 @@ data ValueQuestion = ValueQuestion
   , tagUuids :: [U.UUID]
   , expertUuids :: [U.UUID]
   , referenceUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   , valueType :: QuestionValueType
   , validations :: [QuestionValidation]
   }
@@ -151,6 +162,7 @@ data IntegrationQuestion = IntegrationQuestion
   , tagUuids :: [U.UUID]
   , expertUuids :: [U.UUID]
   , referenceUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   , integrationUuid :: U.UUID
   , variables :: Map String String
   }
@@ -165,6 +177,7 @@ data ItemSelectQuestion = ItemSelectQuestion
   , tagUuids :: [U.UUID]
   , expertUuids :: [U.UUID]
   , referenceUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   , listQuestionUuid :: Maybe U.UUID
   }
   deriving (Show, Eq, Generic)
@@ -178,6 +191,7 @@ data FileQuestion = FileQuestion
   , tagUuids :: [U.UUID]
   , expertUuids :: [U.UUID]
   , referenceUuids :: [U.UUID]
+  , prefill :: Maybe QuestionPrefill
   , maxSize :: Maybe Int
   , fileTypes :: Maybe String
   }

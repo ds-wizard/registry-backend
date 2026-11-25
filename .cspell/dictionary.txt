@@ -215,6 +215,7 @@ samlp
 savepoint
 schemaname
 selectattr
+sesv
 shapefile
 sharings
 signup

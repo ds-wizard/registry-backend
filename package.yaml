@@ -37,6 +37,7 @@ library:
   - amazonka-cloudwatch-logs
   - amazonka-core
   - amazonka-lambda
+  - amazonka-sesv2
   - async
   - attoparsec
   - base16-bytestring

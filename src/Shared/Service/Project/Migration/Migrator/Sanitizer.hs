@@ -43,7 +43,7 @@ generateClearReplyEvents oldReplies sanitizedReplies = traverse generateEvent re
       eUuid <- liftIO generateUuid
       now <- liftIO getCurrentTime
       user <- getCurrentUser
-      return . ClearReplyEventList' $ ClearReplyEventList eUuid k (Just (toSuggestion' user)) now
+      return . ClearReplyEventList' $ ClearReplyEventList eUuid k Nothing (Just (toSuggestion' user)) now
 
 generateSetReplyEvents :: WizardRequestContextC s m => M.Map String Reply -> M.Map String Reply -> m [ProjectEventList]
 generateSetReplyEvents oldReplies sanitizedReplies = foldl generateEvent (return []) (M.toList sanitizedReplies)
@@ -65,10 +65,11 @@ generateSetReplyEvents oldReplies sanitizedReplies = foldl generateEvent (return
                            eUuid
                            keyFromSanitizedReply
                            valueFromSanitizedReply.value
+                           valueFromSanitizedReply.provenance
                            (Just (toSuggestion' user))
                            now
                      ]
           Nothing ->
             acc
-              ++ [ SetReplyEventList' $ SetReplyEventList eUuid keyFromSanitizedReply valueFromSanitizedReply.value (Just (toSuggestion' user)) now
+              ++ [ SetReplyEventList' $ SetReplyEventList eUuid keyFromSanitizedReply valueFromSanitizedReply.value valueFromSanitizedReply.provenance (Just (toSuggestion' user)) now
                  ]
