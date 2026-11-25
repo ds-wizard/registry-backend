@@ -296,9 +296,6 @@ jobs:
           HIGHEST=$(git tag --sort=-v:refname | head -1)
           echo "value=$([ "$HIGHEST" = "$GITHUB_REF_NAME" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-      # only the apt-get and useradd layers of the arm64 image are emulated, the binary is prebuilt
-      - uses: docker/setup-qemu-action@v4
-
       - uses: docker/setup-buildx-action@v4
 
       - name: Docker login [ghcr.io]
@@ -340,3 +337,5 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # a release cuts the OS and builds libxml2 from the current Ubuntu archive, not from the cache
+          no-cache-filters: ${{ github.ref_type == 'tag' && 'libxml2,rootfs' || '' }}
