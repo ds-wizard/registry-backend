@@ -101,7 +101,5 @@ prepareContext :: M.Map String String -> M.Map String String -> String -> (Value
 prepareContext variables secrets q =
   let variablesValue = mapToObject variables
       secretsValue = mapToObject secrets
-      encodedQ = encode q
-   in ( object ["variables" .= variablesValue, "secrets" .= secretsValue, "q" .= string q]
-      , object ["variables" .= variablesValue, "secrets" .= secretsValue, "q" .= string encodedQ]
-      )
+      context qValue = object ["variables" .= variablesValue, "secrets" .= secretsValue, "q" .= string qValue, "rawQ" .= string q]
+   in (context q, context (encode q))

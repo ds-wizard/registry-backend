@@ -243,6 +243,7 @@ unpushed
 Unrender
 unsetup
 unwords
+urlencode
 urlize
 userinfo
 ustar
