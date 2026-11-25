@@ -27,6 +27,7 @@ attoparsec
 automation
 automations
 autovacuum
+barh
 bifunctor
 bigserial
 bimap
@@ -42,6 +43,7 @@ ccall
 CGNAT
 chronograf
 ciphertext
+circo
 closedate
 closedwon
 Codevence
@@ -95,6 +97,8 @@ firstname
 fmap
 foldl
 foldr
+fontnames
+fontpath
 fourmolu
 fsutils
 fujtajbl
@@ -102,6 +106,7 @@ fwarn
 ghci
 gitflow
 googleusercontent
+graphviz
 hashlazy
 hashtextextended
 haskellify
@@ -120,6 +125,7 @@ idps
 IDPSSO
 IDSP
 idto
+imagepath
 IOHM
 jsonschema
 Kapitel
@@ -152,6 +158,7 @@ msgstrs
 myorg
 mzero
 nameid
+neato
 Nederlands
 ngettext
 nicolaus
@@ -208,6 +215,7 @@ samlp
 savepoint
 schemaname
 selectattr
+shapefile
 sharings
 signup
 slblche
@@ -231,8 +239,10 @@ tdfa
 timestamptz
 tml
 tmls
+tojson
 toolsets
 tuplify
+twopi
 typehint
 typehints
 uindex

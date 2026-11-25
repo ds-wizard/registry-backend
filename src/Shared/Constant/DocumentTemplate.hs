@@ -3,7 +3,7 @@ module Shared.Constant.DocumentTemplate where
 import Shared.Model.Common.SemVer2Tuple
 
 documentTemplateMetamodelVersion :: SemVer2Tuple
-documentTemplateMetamodelVersion = SemVer2Tuple 19 0
+documentTemplateMetamodelVersion = SemVer2Tuple 19 1
 
 isDocumentTemplateSupported :: SemVer2Tuple -> Bool
 isDocumentTemplateSupported metamodelVersion

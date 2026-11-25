@@ -119,7 +119,7 @@ The batch is refused, with the event index, the field and the reason of every er
 
 documentTemplateStructureGuide :: String
 documentTemplateStructureGuide =
-  [r|# Document template structure (metamodel 19.0)
+  [r|# Document template structure (metamodel 19.1)
 
 A document template turns the document context of a project (or of a knowledge model editor, for previews) into documents. It is changed as a draft and released by publishing it with `publish_document_template_draft`, with a version higher than the latest released one; a released template is in use and is not changed.
 
@@ -137,6 +137,9 @@ A format has a `uuid`, a `name`, an `icon` (a Font Awesome class, for example `f
 - `excel`: builds an Excel spreadsheet from a JSON file of instructions, usually written by a preceding `jinja` step. No options.
 - `enrich-docx`: rewrites files inside the DOCX of the previous step. Options `rewrite:<path inside the docx>` with the value `static:<template file>` (copied as it is) or `render:<template file>` (rendered with Jinja first).
 - `archive`: packs the previous file into an archive. Options: `inputFileDst` (path inside the archive), `type` (`zip` or `tar`, `zip` by default), `compression` (`none`, `gzip`, `bzip2` or `lzma`, `none` by default), `compressionLevel` (`0` to `9`, `9` by default) and `format` (for `tar`: `ustar`, `gnu` or `pax`, `pax` by default).
+- `graphviz`: renders the Graphviz source of the previous step as a figure; never the first step. Options: `engine` (`dot`, `neato`, `fdp`, `circo` or `twopi`, `dot` by default), `format` (`svg`, `png` or `pdf`), and `alt`, `title` and `desc` as for the filter (topic `template-filters`).
+- `d2`: renders the d2 source of the previous step as a figure; never the first step. Options: `layout`, `theme`, `format` (`svg` or `png`), and `alt`, `title` and `desc`.
+- `chart`: renders the chart spec (JSON, topic `template-filters`) of the previous step as a figure; never the first step. Options: `format` (`svg`, `png` or `pdf`), and `alt`, `title` and `desc`.
 
 There is no `wkhtmltopdf` step: a format that names an unknown step fails. Create PDF with `jinja` followed by `weasyprint`.
 
@@ -145,6 +148,9 @@ Common formats:
 - PDF: `jinja` (HTML), then `weasyprint`.
 - Word: `jinja` (HTML), then `pandoc` with `from` `html` and `to` `docx`.
 - JSON: `json`.
+- Figure as the document: `jinja` writing the Graphviz or d2 source (`content-type` `text/plain`, `extension` `dot` or `d2`, every reply through `dot_escape` or `d2_escape`) or the chart spec (`content-type` `application/json`, `extension` `json`, built as a dict and printed with `{{ spec|tojson }}`), then `graphviz`, `d2` or `chart`. An `svg` canvas is printed by a single `jinja` step with `content-type` `image/svg+xml` and `extension` `svg`.
+
+Figures inside an HTML, PDF or Word document come from the figure filters and the `svg` global instead (topic `template-filters`).
 
 Preview with `preview_document_template`. A failed preview returns the last error of the document worker log with its file and line (`full_log: true` returns the whole log). The tool waits a while for the document worker and then returns `pending` with a `documentUuid`; call it again with that `document_uuid` instead of starting a new preview.
 |]
@@ -153,7 +159,7 @@ documentContextGuide :: String
 documentContextGuide =
   [r|# Document context
 
-The `jinja` step receives the document context as `ctx`, a JSON object of metamodel 19.0. It is built from a project, or from a knowledge model editor for previews; exactly one of `project` and `knowledgeModelEditor` is set, and the content is in `questionnaire` in both cases.
+The `jinja` step receives the document context as `ctx`, a JSON object of metamodel 19.1. It is built from a project, or from a knowledge model editor for previews; exactly one of `project` and `knowledgeModelEditor` is set, and the content is in `questionnaire` in both cases.
 
 `get_document_context` returns the context of a project or a knowledge model editor, or only the subtree at a JSON Pointer such as `/questionnaire/replies`.
 
@@ -201,12 +207,27 @@ Filters:
 - `extract_replies`: extracts the replies of a context object into plain data; an optional config selects the extractor (`variant`, `version`).
 - `jinja2`: renders a string as a Jinja template with the given variables, `text|jinja2(variables, fail_safe=true)` gives an empty string on an error.
 - `error`: stops rendering and reports the message as the error of the document, `"Missing reply"|error`.
+- `graphviz`: renders Graphviz source as a figure, `src|graphviz(engine="neato")`; `engine` is `dot` (default), `neato`, `fdp`, `circo` or `twopi`.
+- `d2`: renders d2 source as a figure; options `layout` and `theme`.
+- `chart`: renders a chart spec (a dict or a JSON string) as a figure, `spec|chart`; build it as a dict, so replies stay values.
+- `dot_escape` and `d2_escape`: make a text safe inside a quoted name or label of a Graphviz or d2 source, `"{{ ds.title|dot_escape }}" -> "{{ ds.repository|dot_escape }}"`, so it stays literal text and cannot change the graph; use them for every reply, always inside the quotes.
 
 Tests:
 - `not_empty`: a collection with at least one item, `{% if items is not_empty %}`.
 - `of_type`: an instance of the named class or of a subclass, case-insensitive, `{% if question is of_type "ListQuestion" %}`.
 
-Globals: `assets(name)` gives an asset of the template (or a project file) for embedding, or nothing when it is missing; `json`, `datetime`, `zoneinfo` and `rdflib`; `secrets`, the values the worker is configured with for the template; and `requests` when the worker allows the template HTTP requests.
+Globals: `assets(name)` gives an asset of the template (or a project file) for embedding, or nothing when it is missing; `json`, `datetime`, `zoneinfo` and `rdflib`; `secrets`, the values the worker is configured with for the template; `requests` when the worker allows the template HTTP requests; and `svg` for custom figures (below).
+
+Figures: `graphviz`, `d2`, `chart` and `svg.canvas` take `alt` (a short text alternative), `title` and `desc`, and the filters take `format` (`svg` by default, or `png`). The result printed with `{{ ... }}` is inline `<svg>` markup, or an `<img>` with a `data:` URL for `png`; `.svg`, `.data`, `.data_url` and `.content_type` give it for other places, such as `enrich-docx`. Use `format="png"` (`c.png()` for a canvas) in Word documents, whose HTML goes through Pandoc. A figure that does not render (a syntax error, an invalid spec, a limit) fails the document. A Graphviz or d2 source that references a file or a URL (Graphviz `image`, `shapefile`, `imagepath`, `fontpath`, `fontnames`; d2 `@import`, icons and images) is refused. Put a table or a text summary of the same data next to a chart the reader needs.
+
+A chart spec has a `type`:
+- `bar`, `barh`, `stacked-bar`, `line` and `scatter`: `labels` and `series`, a list of `{"name": ..., "values": [...]}`; several series are grouped bars in `bar` and `barh` and stacked in `stacked-bar`; the `labels` of `line` and `scatter` may be numbers or ISO dates;
+- `pie` and `donut`: `labels` and one series; `donut` takes `centerText`;
+- `timeline`: `tasks`, `{"label", "start", "end", "group"}` with `YYYY-MM-DD` dates and coloured by `group`, and optional `milestones`, `{"label", "date"}`.
+
+Optional keys: `title`, `xLabel`, `yLabel`, `legend`, `size` (`{"width", "height", "unit"}`), `colors`, `valueLabels` (`true`, `false`, or `"percent"` for `pie`, `donut` and `stacked-bar`), `referenceLines` (`[{"axis": "y", "value": 500, "label": "Storage quota"}]`, a date on a `timeline`) and `emptyText`. An unknown key, a value of the wrong type, `labels` and `values` of different lengths, `NaN` or `Infinity`, a negative `pie` or `donut` value, an invalid date or a task ending before its start fails the document. A `null` value is a gap, never 0; a task without `start` or `end` is left out and listed in a note under the chart; no data (empty `labels` or `tasks`, every value `null`, a `pie` or `donut` summing to 0) gives an empty figure showing `emptyText` (`No data` by default).
+
+`svg` draws a custom figure with exact placement. `{% set c = svg.canvas(width=600, height=200) %}` (optional `background`), then `{% do c.rect(...) %}` and the other shapes `circle`, `ellipse`, `line` (with optional arrowheads), `polyline`, `polygon` and `path`; `text(content, x, y, size, weight, anchor, color, max_width, max_lines)` wraps to `max_width` and ends with an ellipsis past `max_lines`; `group(translate, rotate, scale)` gives a sub-drawing; `image(source, x, y, width, height)` takes an `assets(...)` result only. `{{ c }}` prints the SVG and `{{ c.png(scale=2) }}` a PNG. `{% set x = svg.scale(domain=[0, 100], range=[150, 590]) %}` gives a function, `x(42)` maps a number to a coordinate linearly, and `svg.band(labels, range)` maps labels to evenly spaced positions. The canvas escapes all text and attribute values, so replies can be passed in directly, and refuses an unknown attribute.
 
 Translations come from the `i18n` extension: `{% trans %}...{% endtrans %}`, `_`, `gettext`, `ngettext` and `pgettext`, translated with the document template locale of the document.
 |]
