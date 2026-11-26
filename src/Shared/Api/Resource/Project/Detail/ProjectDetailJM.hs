@@ -5,6 +5,7 @@ import Data.Aeson
 import Shared.Api.Resource.KnowledgeModel.Package.KnowledgeModelPackageSuggestionJM ()
 import Shared.Api.Resource.Project.Acl.ProjectPermJM ()
 import Shared.Api.Resource.Project.Detail.ProjectDetailDTO
+import Shared.Api.Resource.Project.Invitation.ProjectInvitationJM ()
 import Shared.Api.Resource.Project.ProjectSharingJM ()
 import Shared.Api.Resource.Project.ProjectVisibilityJM ()
 import Shared.Util.Aeson

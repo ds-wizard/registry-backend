@@ -13,7 +13,11 @@ import Shared.Api.Resource.Project.Detail.ProjectDetailWsDTO
 import Shared.Api.Resource.Project.Event.ProjectEventChangeDTO
 import Shared.Api.Resource.Project.Event.ProjectEventDTO
 import Shared.Api.Resource.User.UserDTO
+import Shared.Database.DAO.DocumentTemplate.DocumentTemplateDAO
+import Shared.Database.DAO.DocumentTemplate.DocumentTemplateFormatDAO
+import Shared.Database.DAO.Project.ProjectCommentThreadDAO
 import Shared.Database.DAO.Project.ProjectDAO
+import Shared.Database.DAO.Project.ProjectEventDAO
 import Shared.Database.DAO.User.UserGroupMembershipDAO
 import Shared.Localization.Messages.Public
 import Shared.Model.Context.WizardRequestContext
@@ -21,6 +25,7 @@ import Shared.Model.Error.Error
 import Shared.Model.KnowledgeModel.KnowledgeModel
 import Shared.Model.Project.File.ProjectFileSimple
 import Shared.Model.Project.Project
+import Shared.Model.Project.ProjectContent
 import Shared.Model.User.OnlineUserInfo
 import Shared.Model.User.UserGroupMembership
 import Shared.Model.User.UserSuggestion
@@ -29,11 +34,14 @@ import Shared.Model.Websocket.WebsocketPerm
 import Shared.Model.Websocket.WebsocketRegistry
 import Shared.Model.Websocket.WebsocketSubscription
 import Shared.Service.Acl.AclService
+import qualified Shared.Service.DocumentTemplate.DocumentTemplateMapper as STM
 import Shared.Service.Project.Collaboration.ProjectCollaborationAcl
 import Shared.Service.Project.Collaboration.ProjectCollaborationMapper
+import Shared.Service.Project.Compiler.ProjectCompilerService
 import Shared.Service.Project.Event.ProjectEventMapper
 import Shared.Service.Project.Event.ProjectEventStorageService
 import Shared.Service.Project.Event.ProjectEventValidation
+import Shared.Service.Project.ProjectMapper
 import Shared.Service.Project.ProjectUtil
 import Shared.Service.Websocket.WebsocketBusService
 import Shared.Service.Websocket.WebsocketRegistryService
@@ -77,6 +85,26 @@ removeUserGroupFromUsers userGroupUuid userUuids = do
 
 setProject :: WizardRequestContextC s m => U.UUID -> ProjectDetailWsDTO -> m ()
 setProject projectUuid reqDto = broadcast projectUuid AllRecipients (toSetProjectMessage reqDto)
+
+setProjectForOnlineUsers :: WizardRequestContextC s m => Project -> m ()
+setProjectForOnlineUsers project = do
+  permissionDtos <- traverse enhanceProjectPerm project.permissions
+  mTemplate <-
+    case project.documentTemplateUuid of
+      Just dtUuid -> do
+        dt <- findDocumentTemplateByUuid dtUuid
+        formats <- findDocumentTemplateFormats dtUuid
+        return . Just $ STM.toDTO dt formats
+      _ -> return Nothing
+  mFormat <-
+    case (project.documentTemplateUuid, project.formatUuid) of
+      (Just dtUuid, Just formatUuid) -> Just <$> findDocumentTemplateFormatByDocumentTemplateIdAndUuid dtUuid formatUuid
+      _ -> return Nothing
+  projectEvents <- findProjectEventListsByProjectUuid project.uuid
+  let projectContent = compileProjectEvents projectEvents
+  unresolvedCommentCounts <- findProjectCommentThreadsSimple project.uuid False True
+  resolvedCommentCounts <- findProjectCommentThreadsSimple project.uuid True True
+  setProject project.uuid (toDetailWsDTO project mTemplate mFormat permissionDtos projectContent.labels unresolvedCommentCounts resolvedCommentCounts)
 
 addEvent :: WizardRequestContextC s m => Project -> WebsocketPerm -> Maybe UserSuggestion -> ProjectEventChangeDTO -> m ()
 addEvent project = processSetContent project.uuid (compileProjectKnowledgeModel project.knowledgeModelPackageUuid project.selectedQuestionTagUuids)

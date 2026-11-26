@@ -78,6 +78,27 @@ instance ToJSON AuditLogProjectPermissionsData
 
 instance ToSchema AuditLogProjectPermissionsData
 
+data AuditLogProjectInvitationsData = AuditLogProjectInvitationsData
+  { added :: [AuditLogProjectInvitation]
+  , changed :: [AuditLogProjectInvitation]
+  , removed :: [AuditLogProjectInvitation]
+  }
+  deriving (Show, Eq, Generic)
+
+instance ToJSON AuditLogProjectInvitationsData
+
+instance ToSchema AuditLogProjectInvitationsData
+
+data AuditLogProjectInvitation = AuditLogProjectInvitation
+  { email :: String
+  , perms :: [String]
+  }
+  deriving (Show, Eq, Generic)
+
+instance ToJSON AuditLogProjectInvitation
+
+instance ToSchema AuditLogProjectInvitation
+
 data AuditLogProjectMember = AuditLogProjectMember
   { memberType :: ProjectPermType
   , member :: AuditLogRef

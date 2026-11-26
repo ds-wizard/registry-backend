@@ -66,7 +66,7 @@ settingsProjects :: SettingsProjects
 settingsProjects =
   SettingsProjects
     { projectVisibility = SettingsProjectsVisibility {enabled = True, defaultValue = PrivateProjectVisibility}
-    , projectSharing = SettingsProjectsSharing {enabled = True, defaultValue = RestrictedProjectSharing, anonymousEnabled = False}
+    , projectSharing = SettingsProjectsSharing {enabled = True, defaultValue = RestrictedProjectSharing, anonymousEnabled = False, invitationsEnabled = True, invitationExpiration = 14}
     , projectCreation = TemplateAndCustomProjectCreation
     , projectTagging = SettingsProjectsTagging {enabled = True, tags = [_SETTINGS__PROJECT_TAG_1, _SETTINGS__PROJECT_TAG_2]}
     , summaryReport = SimpleFeature True

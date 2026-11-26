@@ -20,7 +20,12 @@ dashboardAndMenuSection :: WizardRequestContextC s m => OverridableSettings m Se
 dashboardAndMenuSection = OverridableSettings "dashboardAndMenu" DashboardAndMenu.table DashboardAndMenu.childTables DashboardAndMenu.findSettingsDashboardAndMenu DashboardAndMenu.saveSettingsDashboardAndMenu (const (return ())) dashboardAndMenuChanges
 
 projectsSection :: WizardRequestContextC s m => OverridableSettings m SettingsProjects
-projectsSection = OverridableSettings "projects" Projects.table Projects.childTables Projects.findSettingsProjects Projects.saveSettingsProjects (\settings -> validateProjectTags settings.projectTagging.tags) projectsChanges
+projectsSection = OverridableSettings "projects" Projects.table Projects.childTables Projects.findSettingsProjects Projects.saveSettingsProjects validateSettingsProjects projectsChanges
+
+validateSettingsProjects :: WizardRequestContextC s m => SettingsProjects -> m ()
+validateSettingsProjects settings = do
+  validateProjectTags settings.projectTagging.tags
+  validateInvitationExpiration settings.projectSharing.invitationExpiration
 
 supportSection :: WizardRequestContextC s m => OverridableSettings m SettingsSupport
 supportSection = OverridableSettings "support" Support.table Support.childTables Support.findSettingsSupport Support.saveSettingsSupport (const (return ())) supportChanges

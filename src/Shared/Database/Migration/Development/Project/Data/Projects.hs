@@ -160,6 +160,7 @@ project1EditedShareChange =
     { visibility = project1ShareEdited.visibility
     , sharing = project1ShareEdited.sharing
     , permissions = fmap toProjectPermChangeDTO project1ShareEdited.permissions
+    , invitations = Nothing
     }
 
 project1SettingsChange :: ProjectSettingsChangeDTO

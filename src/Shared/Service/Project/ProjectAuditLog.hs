@@ -19,6 +19,8 @@ import Shared.Model.Context.WizardRequestContext
 import Shared.Model.DocumentTemplate.DocumentTemplateFormatSimple
 import Shared.Model.KnowledgeModel.Package.KnowledgeModelPackage
 import Shared.Model.Project.Acl.ProjectPerm
+import Shared.Model.Project.Invitation.ProjectInvitation
+import Shared.Model.Project.Invitation.ProjectInvitationChanges
 import Shared.Model.Project.Project
 import Shared.Model.Project.Version.ProjectVersion
 import Shared.Model.User.User
@@ -77,6 +79,23 @@ al_updateProjectPermissions project updatedProject = do
   where
     sortPerms perm = perm {perms = L.sort perm.perms} :: ProjectPerm
 
+al_updateProjectInvitations :: WizardRequestContextC s m => Project -> ProjectInvitationChanges -> m ()
+al_updateProjectInvitations project changes =
+  logAuditLog
+    projectsInvitationsUpdate
+    (projectEntity project)
+    AuditLogProjectInvitationsData
+      { added = fmap toInvitationData changes.added
+      , changed = fmap toInvitationData changes.changed
+      , removed = fmap toInvitationData changes.removed
+      }
+
+al_resendProjectInvitation :: WizardRequestContextC s m => Project -> ProjectInvitation -> m ()
+al_resendProjectInvitation project invitation = logAuditLog projectsInvitationsResend (projectEntity project) (toInvitationData invitation)
+
+al_acceptProjectInvitation :: WizardRequestContextC s m => Project -> ProjectInvitation -> m ()
+al_acceptProjectInvitation project invitation = logAuditLog projectsInvitationsAccept (projectEntity project) (toInvitationData invitation)
+
 al_createProjectVersion :: WizardRequestContextC s m => Project -> ProjectVersion -> m ()
 al_createProjectVersion project version = logAuditLog projectsVersionCreate (projectEntity project) (toVersionData version)
 
@@ -117,6 +136,9 @@ toProjectRef project = AuditLogRef {uuid = project.uuid, name = project.name}
 
 toVersionData :: ProjectVersion -> AuditLogProjectVersionData
 toVersionData version = AuditLogProjectVersionData {version = AuditLogRef {uuid = version.uuid, name = version.name}}
+
+toInvitationData :: ProjectInvitation -> AuditLogProjectInvitation
+toInvitationData invitation = AuditLogProjectInvitation {email = invitation.email, perms = invitation.perms}
 
 toProjectMember :: WizardRequestContextC s m => ProjectPerm -> m AuditLogProjectMember
 toProjectMember perm = do

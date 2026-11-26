@@ -13,7 +13,9 @@ dropTables :: WizardRequestContextC s m => m Int64
 dropTables = do
   logInfo _CMP_MIGRATION "(Table/Project) drop tables"
   let sql =
-        "DROP TABLE IF EXISTS project_cache CASCADE; \
+        "DROP TABLE IF EXISTS project_invitation_send CASCADE; \
+        \DROP TABLE IF EXISTS project_invitation CASCADE; \
+        \DROP TABLE IF EXISTS project_cache CASCADE; \
         \DROP TABLE IF EXISTS project_file CASCADE; \
         \DROP TABLE IF EXISTS project_version CASCADE; \
         \DROP TABLE IF EXISTS project_comment CASCADE; \
@@ -57,6 +59,8 @@ createTables = do
   createProjectVersionTable
   createProjectFileTable
   createProjectCacheTable
+  createProjectInvitationTable
+  createProjectInvitationSendTable
   createPersistentCommandFromProjectFileDeleteFunction
   makeBucket
 
@@ -278,6 +282,49 @@ createProjectCacheTable = do
         \); \
         \CREATE INDEX project_cache_tenant_uuid_index ON project_cache (tenant_uuid); \
         \CREATE INDEX project_cache_workspace_uuid_index ON project_cache (workspace_uuid);"
+  let action conn = execute_ conn sql
+  runDB action
+
+createProjectInvitationTable :: WizardRequestContextC s m => m Int64
+createProjectInvitationTable = do
+  logInfo _CMP_MIGRATION "(Table/ProjectInvitation) create table"
+  let sql =
+        "CREATE TABLE project_invitation \
+        \( \
+        \    uuid         uuid        NOT NULL, \
+        \    project_uuid uuid        NOT NULL, \
+        \    email        varchar     NOT NULL, \
+        \    perms        text[]      NOT NULL, \
+        \    hash         varchar     NOT NULL, \
+        \    invited_by   uuid, \
+        \    expires_at   timestamptz NOT NULL, \
+        \    created_at   timestamptz NOT NULL, \
+        \    updated_at   timestamptz NOT NULL, \
+        \    tenant_uuid  uuid        NOT NULL, \
+        \    CONSTRAINT project_invitation_pk PRIMARY KEY (uuid), \
+        \    CONSTRAINT project_invitation_hash_key UNIQUE (hash), \
+        \    CONSTRAINT project_invitation_project_uuid_email_key UNIQUE (project_uuid, email), \
+        \    CONSTRAINT project_invitation_project_uuid_fk FOREIGN KEY (project_uuid) REFERENCES project (uuid) ON DELETE CASCADE, \
+        \    CONSTRAINT project_invitation_invited_by_fk FOREIGN KEY (invited_by) REFERENCES user_entity (uuid) ON DELETE SET NULL, \
+        \    CONSTRAINT project_invitation_tenant_uuid_fk FOREIGN KEY (tenant_uuid) REFERENCES tenant (uuid) ON DELETE CASCADE \
+        \); \
+        \CREATE INDEX project_invitation_email_index ON project_invitation (tenant_uuid, email);"
+  let action conn = execute_ conn sql
+  runDB action
+
+createProjectInvitationSendTable :: WizardRequestContextC s m => m Int64
+createProjectInvitationSendTable = do
+  logInfo _CMP_MIGRATION "(Table/ProjectInvitationSend) create table"
+  let sql =
+        "CREATE TABLE project_invitation_send \
+        \( \
+        \    user_uuid   uuid        NOT NULL, \
+        \    created_at  timestamptz NOT NULL, \
+        \    tenant_uuid uuid        NOT NULL, \
+        \    CONSTRAINT project_invitation_send_user_uuid_fk FOREIGN KEY (user_uuid) REFERENCES user_entity (uuid) ON DELETE CASCADE, \
+        \    CONSTRAINT project_invitation_send_tenant_uuid_fk FOREIGN KEY (tenant_uuid) REFERENCES tenant (uuid) ON DELETE CASCADE \
+        \); \
+        \CREATE INDEX project_invitation_send_user_index ON project_invitation_send (user_uuid, created_at);"
   let action conn = execute_ conn sql
   runDB action
 

@@ -6,6 +6,7 @@ import Shared.Api.Resource.KnowledgeModel.Package.KnowledgeModelPackageSuggestio
 import Shared.Api.Resource.Project.Acl.ProjectPermSM ()
 import Shared.Api.Resource.Project.Detail.ProjectDetailDTO
 import Shared.Api.Resource.Project.Detail.ProjectDetailJM ()
+import Shared.Api.Resource.Project.Invitation.ProjectInvitationSM ()
 import Shared.Api.Resource.Project.ProjectSharingSM ()
 import Shared.Api.Resource.Project.ProjectVisibilitySM ()
 import Shared.Database.Migration.Development.KnowledgeModel.Data.Package.WizardKnowledgeModelPackages
@@ -26,4 +27,5 @@ instance ToSchema ProjectDetailDTO where
         , permissions = [project1AlbertEditProjectPermDto]
         , fileCount = 0
         , workspaceUuid = project1.workspaceUuid
+        , invitations = []
         }

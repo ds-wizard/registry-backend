@@ -23,6 +23,7 @@ import Shared.Api.Handler.Project.Detail_Share_PUT
 import Shared.Api.Handler.Project.Detail_WS
 import Shared.Api.Handler.Project.Event.Api
 import Shared.Api.Handler.Project.File.Api
+import Shared.Api.Handler.Project.Invitation.Api
 import Shared.Api.Handler.Project.List_GET
 import Shared.Api.Handler.Project.List_POST
 import Shared.Api.Handler.Project.List_POST_CloneUuid
@@ -59,6 +60,7 @@ type ProjectAPI =
            :<|> CommentAPI
            :<|> EventAPI
            :<|> FileAPI
+           :<|> InvitationAPI
            :<|> MigrationAPI
            :<|> TagAPI
            :<|> UserAPI
@@ -94,6 +96,7 @@ projectServer =
     :<|> commentServer
     :<|> eventServer
     :<|> fileServer
+    :<|> invitationServer
     :<|> migrationServer
     :<|> tagServer
     :<|> userServer

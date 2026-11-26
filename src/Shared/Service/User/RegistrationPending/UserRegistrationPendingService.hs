@@ -32,6 +32,7 @@ import Shared.Model.UserEmailLink.UserEmailLink
 import Shared.Model.UserEmailLink.UserEmailLinkType
 import Shared.Service.Locale.LocaleService (determineLocale)
 import Shared.Service.Mail.Mailer
+import Shared.Service.Project.Invitation.ProjectInvitationService (claimProjectInvitationsByEmail)
 import Shared.Service.Settings.SettingsService
 import Shared.Service.Tenant.Limit.WizardLimitService
 import Shared.Service.Tenant.TenantHelper
@@ -121,4 +122,5 @@ createUserForPending pending reqDto emailVerified mAcceptLanguage now = do
           now
   insertUser user
   addUserToSingleWorkspace tenantUuid uUuid now
+  when emailVerified (claimProjectInvitationsByEmail user)
   return user

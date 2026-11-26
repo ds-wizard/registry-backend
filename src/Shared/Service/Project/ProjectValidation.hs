@@ -14,6 +14,7 @@ import Shared.Api.Resource.Project.ProjectShareChangeDTO
 import Shared.Database.DAO.DocumentTemplate.DocumentTemplateDAO
 import Shared.Database.DAO.User.UserGroupDAO
 import Shared.Localization.Messages.Public
+import Shared.Localization.Messages.Settings.Public
 import Shared.Localization.Messages.Workspace.Public
 import Shared.Model.Context.WizardRequestContext
 import Shared.Model.DocumentTemplate.DocumentTemplate
@@ -50,6 +51,10 @@ validateProjectShareChangeDTO workspaceUuid reqDto = forM_ reqDto.permissions va
 
 validateProjectTags :: WizardRequestContextC s m => [String] -> m ()
 validateProjectTags = traverse_ validateProjectTag
+
+validateInvitationExpiration :: WizardRequestContextC s m => Int -> m ()
+validateInvitationExpiration days =
+  unless (days >= 1 && days <= 365) (throwError $ ValidationError [] (M.singleton "invitationExpiration" [_ERROR_VALIDATION__INVITATION_EXPIRATION_RANGE]))
 
 validateProjectTag :: WizardRequestContextC s m => String -> m ()
 validateProjectTag tag = forM_ (isValidProjectTag tag) throwError

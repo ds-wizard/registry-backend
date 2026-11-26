@@ -10,5 +10,6 @@ data UserCreateDTO = UserCreateDTO
   , affiliation :: Maybe String
   , roleUuid :: Maybe U.UUID
   , password :: String
+  , projectInvitationHash :: Maybe String
   }
   deriving (Generic)

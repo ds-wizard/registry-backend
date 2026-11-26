@@ -257,6 +257,7 @@ fromMcpUserInviteDTO dto password =
     , affiliation = dto.affiliation
     , roleUuid = dto.roleUuid
     , password = password
+    , projectInvitationHash = Nothing
     }
 
 fromTenantCreateToUserCreateDTO :: TenantCreateDTO -> U.UUID -> UserCreateDTO
@@ -268,4 +269,5 @@ fromTenantCreateToUserCreateDTO dto adminRoleUuid =
     , affiliation = Nothing
     , roleUuid = Just adminRoleUuid
     , password = dto.password
+    , projectInvitationHash = Nothing
     }

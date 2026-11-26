@@ -14,7 +14,7 @@ childTables :: [String]
 childTables = []
 
 columns :: [String]
-columns = ["visibility_enabled", "visibility_default_value", "sharing_enabled", "sharing_default_value", "sharing_anonymous_enabled", "creation", "project_tagging_enabled", "project_tagging_tags", "summary_report"]
+columns = ["visibility_enabled", "visibility_default_value", "sharing_enabled", "sharing_default_value", "sharing_anonymous_enabled", "sharing_invitations_enabled", "sharing_invitation_expiration", "creation", "project_tagging_enabled", "project_tagging_tags", "summary_report"]
 
 findSettingsProjects :: WizardRequestContextC s m => U.UUID -> Maybe U.UUID -> m (Maybe SettingsProjects)
 findSettingsProjects tenantUuid mWorkspaceUuid = findSettingsRow columns (scopedKey table tenantUuid mWorkspaceUuid)

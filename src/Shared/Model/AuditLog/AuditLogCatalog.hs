@@ -96,6 +96,9 @@ sharedAuditLogCatalog =
   , SomeAuditLogEventDefinition projectsUpdate
   , SomeAuditLogEventDefinition projectsEventsAdd
   , SomeAuditLogEventDefinition projectsPermissionsUpdate
+  , SomeAuditLogEventDefinition projectsInvitationsUpdate
+  , SomeAuditLogEventDefinition projectsInvitationsResend
+  , SomeAuditLogEventDefinition projectsInvitationsAccept
   , SomeAuditLogEventDefinition projectsVersionCreate
   , SomeAuditLogEventDefinition projectsVersionUpdate
   , SomeAuditLogEventDefinition projectsVersionDelete
@@ -666,6 +669,34 @@ projectsPermissionsUpdate =
       , removed = []
       }
 
+projectsInvitationsUpdate :: AuditLogEventDefinition () AuditLogProjectInvitationsData
+projectsInvitationsUpdate =
+  projectEvent
+    "invitationsUpdate"
+    "E-mail invitations to a project were added, changed or revoked; an added or changed invitation is mailed to its address."
+    "The project whose invitations changed."
+    AuditLogProjectInvitationsData
+      { added = [exampleProjectInvitation]
+      , changed = []
+      , removed = []
+      }
+
+projectsInvitationsResend :: AuditLogEventDefinition () AuditLogProjectInvitation
+projectsInvitationsResend =
+  projectEvent
+    "invitationsResend"
+    "An e-mail invitation to a project was sent again with a new expiration."
+    "The project of the invitation."
+    exampleProjectInvitation
+
+projectsInvitationsAccept :: AuditLogEventDefinition () AuditLogProjectInvitation
+projectsInvitationsAccept =
+  projectEvent
+    "invitationsAccept"
+    "An e-mail invitation to a project was accepted; the user who accepted it joined the project with the invited permissions."
+    "The project of the invitation."
+    exampleProjectInvitation
+
 projectsVersionCreate :: AuditLogEventDefinition () AuditLogProjectVersionData
 projectsVersionCreate = projectEvent "versionCreate" "A named version of a project was created." "The project of the version." exampleProjectVersionData
 
@@ -698,6 +729,9 @@ projectsDelete = projectEvent "delete" "A project was deleted, by a user or beca
 
 projectEvent :: String -> String -> String -> d -> AuditLogEventDefinition c d
 projectEvent action description = auditLogEvent "projects" action description WorkspaceAuditLogScope ProjectAuditLogEntityType
+
+exampleProjectInvitation :: AuditLogProjectInvitation
+exampleProjectInvitation = AuditLogProjectInvitation {email = "jane.doe@example.com", perms = editorPermissions}
 
 exampleProject :: AuditLogRef
 exampleProject = AuditLogRef {uuid = u' "9c3a7d41-8e2b-4f6a-b1d0-5e7c2a9f3b64", name = "Marine Genomics DMP"}

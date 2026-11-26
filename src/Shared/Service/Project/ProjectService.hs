@@ -23,8 +23,6 @@ import Shared.Api.Resource.Project.ProjectSettingsChangeDTO
 import Shared.Api.Resource.Project.ProjectShareChangeDTO
 import Shared.Api.Resource.User.UserDTO
 import Shared.Database.DAO.Document.DocumentDAO
-import Shared.Database.DAO.DocumentTemplate.DocumentTemplateDAO
-import Shared.Database.DAO.DocumentTemplate.DocumentTemplateFormatDAO
 import Shared.Database.DAO.KnowledgeModel.KnowledgeModelLocaleDAO
 import Shared.Database.DAO.Package.KnowledgeModelPackageDAO
 import Shared.Database.DAO.Project.ProjectCommentThreadDAO
@@ -62,7 +60,6 @@ import Shared.Model.Project.ProjectReply
 import Shared.Model.Settings.Settings
 import Shared.Service.Automation.AutomationEventService
 import Shared.Service.Automation.AutomationHookService
-import qualified Shared.Service.DocumentTemplate.DocumentTemplateMapper as STM
 import qualified Shared.Service.KnowledgeModel.Locale.KnowledgeModelLocaleMapper as KnowledgeModelLocaleMapper
 import Shared.Service.KnowledgeModel.Locale.KnowledgeModelLocaleService (findLocaleJson)
 import Shared.Service.Mail.Mailer
@@ -72,6 +69,7 @@ import Shared.Service.Project.Compiler.ProjectCompilerService
 import Shared.Service.Project.Event.ProjectEventMapper
 import Shared.Service.Project.Event.ProjectEventValidation
 import Shared.Service.Project.File.ProjectFileService
+import Shared.Service.Project.Invitation.ProjectInvitationService
 import Shared.Service.Project.ProjectAcl
 import Shared.Service.Project.ProjectAuditLog
 import Shared.Service.Project.ProjectMapper
@@ -281,7 +279,8 @@ getProjectDetailByUuid :: WizardRequestContextC s m => U.UUID -> m ProjectDetail
 getProjectDetailByUuid projectUuid = do
   project <- findProjectDetail projectUuid
   checkViewPermissionToProject project.workspaceUuid project.visibility project.sharing project.permissions
-  return $ toDetailDTO project
+  invitations <- getProjectInvitationsForOwner project.uuid project.workspaceUuid project.visibility project.permissions
+  return $ toDetailDTO project invitations
 
 getProjectDetailQuestionnaireByUuid :: WizardRequestContextC s m => U.UUID -> m ProjectDetailQuestionnaireDTO
 getProjectDetailQuestionnaireByUuid projectUuid = do
@@ -356,14 +355,16 @@ getProjectEventForProjectUuid projectUuid eventUuid = do
 modifyProjectShare :: WizardRequestContextC s m => U.UUID -> ProjectShareChangeDTO -> m ProjectShareChangeDTO
 modifyProjectShare projectUuid reqDto =
   runInTransaction $ do
-    project <- findProjectByUuid projectUuid
+    project <- findProjectByUuidLocked projectUuid
     skipIfAssigningProject project (checkOwnerPermissionToProject project.workspaceUuid project.visibility project.permissions)
-    validateProjectShareChangeDTO project.workspaceUuid reqDto
+    (resolvedDto, mInvitationChanges) <- prepareProjectInvitations project reqDto
+    validateProjectShareChangeDTO project.workspaceUuid resolvedDto
     now <- liftIO getCurrentTimeInMicroseconds
-    qVisibility <- extractVisibility project.workspaceUuid reqDto
-    qSharing <- extractSharing project.workspaceUuid reqDto
-    let updatedProject = fromShareChangeDTO project reqDto qVisibility qSharing now
+    qVisibility <- extractVisibility project.workspaceUuid resolvedDto
+    qSharing <- extractSharing project.workspaceUuid resolvedDto
+    let updatedProject = fromShareChangeDTO project resolvedDto qVisibility qSharing now
     updateProjectByUuid updatedProject
+    traverse_ (saveProjectInvitations updatedProject) mInvitationChanges
     al_updateProject project updatedProject
     al_updateProjectPermissions project updatedProject
     emitProjectUpdated project updatedProject
@@ -376,7 +377,7 @@ modifyProjectShare projectUuid reqDto =
           (\errMessage -> throwError $ GeneralServerError _ERROR_SERVICE_PROJECT__INVITATION_EMAIL_NOT_SENT)
       )
     setProjectForOnlineUsers updatedProject
-    return reqDto
+    return resolvedDto
 
 modifyProjectSettingsIfChanged :: WizardRequestContextC s m => Project -> ProjectSettingsChangeDTO -> m ()
 modifyProjectSettingsIfChanged project reqDto = do
@@ -414,26 +415,6 @@ modifyProjectName projectUuid reqDto =
     deleteTemporalDocumentsByProjectUuid project.uuid
     setProjectForOnlineUsers updatedProject
     return reqDto
-
-setProjectForOnlineUsers :: WizardRequestContextC s m => Project -> m ()
-setProjectForOnlineUsers project = do
-  permissionDtos <- traverse enhanceProjectPerm project.permissions
-  mTemplate <-
-    case project.documentTemplateUuid of
-      Just dtUuid -> do
-        dt <- findDocumentTemplateByUuid dtUuid
-        formats <- findDocumentTemplateFormats dtUuid
-        return . Just $ STM.toDTO dt formats
-      _ -> return Nothing
-  mFormat <-
-    case (project.documentTemplateUuid, project.formatUuid) of
-      (Just dtUuid, Just formatUuid) -> Just <$> findDocumentTemplateFormatByDocumentTemplateIdAndUuid dtUuid formatUuid
-      _ -> return Nothing
-  projectEvents <- findProjectEventListsByProjectUuid project.uuid
-  let projectContent = compileProjectEvents projectEvents
-  unresolvedCommentCounts <- findProjectCommentThreadsSimple project.uuid False True
-  resolvedCommentCounts <- findProjectCommentThreadsSimple project.uuid True True
-  setProject project.uuid (toDetailWsDTO project mTemplate mFormat permissionDtos projectContent.labels unresolvedCommentCounts resolvedCommentCounts)
 
 checkDeletePermissionToProject :: WizardRequestContextC s m => U.UUID -> m ()
 checkDeletePermissionToProject projectUuid = do

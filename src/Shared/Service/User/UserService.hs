@@ -42,6 +42,7 @@ import Shared.Model.UserEmailLink.UserEmailLinkType
 import Shared.Service.Common
 import Shared.Service.Locale.LocaleService (determineLocale)
 import Shared.Service.Mail.Mailer
+import Shared.Service.Project.Invitation.ProjectInvitationService
 import Shared.Service.Settings.SettingsService
 import Shared.Service.Tenant.Limit.WizardLimitService
 import Shared.Service.Tenant.TenantHelper
@@ -102,6 +103,8 @@ registerUser reqDto mAcceptLanguage =
   runInTransaction $ do
     checkIfAdminIsDisabled
     checkIfRegistrationIsEnabled
+    mInvitation <- checkProjectInvitationHashForRegistration reqDto.projectInvitationHash
+    let shouldSendRegistrationEmail = not (isProjectInvitationEmail reqDto.email mInvitation)
     uUuid <- liftIO generateUuid
     uPasswordHash <- generatePasswordHash reqDto.password
     settingsRoles <- getCurrentSettings findSettingsRoles
@@ -114,9 +117,13 @@ registerUser reqDto mAcceptLanguage =
     case mExistingUser of
       Just _ -> do
         now <- liftIO getCurrentTimeInMicroseconds
-        let fakeUser = fromUserCreateDTO reqDto uUuid uPasswordHash role uRole.permissions uRole.name mLocale tenantUuid now True
+        let fakeUser = fromUserCreateDTO reqDto uUuid uPasswordHash role uRole.permissions uRole.name mLocale tenantUuid now shouldSendRegistrationEmail
         return $ toDTO fakeUser
-      Nothing -> createUser reqDto uUuid uPasswordHash role uRole.permissions uRole.name mLocale tenantUuid clientUrl True
+      Nothing -> do
+        userDto <- createUser reqDto uUuid uPasswordHash role uRole.permissions uRole.name mLocale tenantUuid clientUrl shouldSendRegistrationEmail
+        user <- findUserByUuid uUuid
+        applyProjectInvitationOnRegistration user mInvitation
+        return userDto
 
 createUser :: WizardRequestContextC s m => UserCreateDTO -> U.UUID -> String -> U.UUID -> [String] -> String -> Maybe U.UUID -> U.UUID -> String -> Bool -> m UserDTO
 createUser reqDto uUuid uPasswordHash role uPermissions uRoleName mLocale tenantUuid clientUrl shouldSendRegistrationEmail =
@@ -180,6 +187,7 @@ createUserFromOpenIdLogin openIdClient externalId firstName lastName email mImag
             now
     insertUser user
     addUserToSingleWorkspace tenantUuid uUuid now
+    when active (claimProjectInvitationsByEmail user)
     identityUuid <- liftIO generateUuid
     let identity = UserOpenIdIdentityMapper.fromCreate identityUuid externalId Nothing user.uuid openIdClient.uuid openIdClient.tenantUuid now
     _ <- insertUserOpenIdIdentity identity
@@ -294,6 +302,7 @@ changeUserState hash active =
             _ -> baseUser
     updateUserByUuid updatedUser
     void $ deleteUserEmailLinkByHash userEmailLink.hash
+    when (userEmailLink.aType == RegistrationUserEmailLinkType && active) (claimProjectInvitationsByEmail updatedUser)
 
 confirmEmailChange :: WizardRequestContextC s m => String -> m ()
 confirmEmailChange hash =

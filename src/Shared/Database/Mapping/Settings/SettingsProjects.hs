@@ -26,6 +26,8 @@ instance ToRow SettingsProjects where
     , toField projectSharing.enabled
     , toField projectSharing.defaultValue
     , toField projectSharing.anonymousEnabled
+    , toField projectSharing.invitationsEnabled
+    , toField projectSharing.invitationExpiration
     , toField projectCreation
     , toField projectTagging.enabled
     , toField . PGArray $ projectTagging.tags
@@ -35,7 +37,7 @@ instance ToRow SettingsProjects where
 instance FromRow SettingsProjects where
   fromRow = do
     projectVisibility <- SettingsProjectsVisibility <$> field <*> field
-    projectSharing <- SettingsProjectsSharing <$> field <*> field <*> field
+    projectSharing <- SettingsProjectsSharing <$> field <*> field <*> field <*> field <*> field
     projectCreation <- field
     projectTagging <- SettingsProjectsTagging <$> field <*> (fromPGArray <$> field)
     summaryReport <- SimpleFeature <$> field

@@ -23,6 +23,7 @@ import Shared.Model.Context.WizardRequestContext
 import qualified Shared.Model.PersistentCommand.Mail.MailCommand as MC
 import Shared.Model.Project.Acl.ProjectPerm
 import Shared.Model.Project.Comment.ProjectCommentThreadNotification
+import Shared.Model.Project.Invitation.ProjectInvitation
 import Shared.Model.Project.Project
 import Shared.Model.Settings.Settings
 import Shared.Model.Tenant.Config.TenantConfigMail
@@ -211,6 +212,42 @@ sendProjectInvitationMail oldProject newProject =
                         ]
                   }
           sendEmail body currentUser.uuid
+
+sendProjectEmailInvitationMail :: WizardRequestContextC s m => Project -> ProjectInvitation -> String -> Int -> m ()
+sendProjectEmailInvitationMail project invitation roleName expirationDays =
+  runInTransaction $ do
+    tcSupport <- getEffectiveSettingsSupport (Just project.workspaceUuid)
+    tcLookAndFeel <- getCurrentSettings findSettingsLookAndFeel
+    tcMail <- findTenantConfigMail
+    clientUrl <- getClientUrl
+    currentUser <- getCurrentUser
+    let body =
+          MC.MailCommand
+            { mode = "wizard"
+            , template = "projectEmailInvitation"
+            , recipients = [MC.MailRecipient {uuid = Nothing, email = invitation.email}]
+            , sendAsOne = False
+            , parameters =
+                M.fromList
+                  [ ("clientUrl", A.string clientUrl)
+                  , ("appTitle", A.maybeString tcLookAndFeel.appTitle)
+                  , ("logoUrl", A.maybeString tcLookAndFeel.logoUrl)
+                  , ("primaryColor", A.maybeString tcLookAndFeel.primaryColor)
+                  , ("supportEmail", A.maybeString tcSupport.supportEmail)
+                  , ("mailConfigUuid", A.maybeUuid tcMail.configUuid)
+                  , ("mailCustomTemplates", A.bool tcMail.customTemplates)
+                  , ("projectUuid", A.uuid project.uuid)
+                  , ("workspaceUuid", A.uuid project.workspaceUuid)
+                  , ("projectName", A.string project.name)
+                  , ("ownerUuid", A.uuid currentUser.uuid)
+                  , ("ownerFirstName", A.string currentUser.firstName)
+                  , ("ownerLastName", A.string currentUser.lastName)
+                  , ("roleName", A.string roleName)
+                  , ("invitationHash", A.string invitation.hash)
+                  , ("expirationDays", toJSON expirationDays)
+                  ]
+            }
+    sendEmail body currentUser.uuid
 
 sendProjectCommentThreadAssignedMail :: WizardRequestContextC s m => [ProjectCommentThreadNotification] -> m ()
 sendProjectCommentThreadAssignedMail notifications =

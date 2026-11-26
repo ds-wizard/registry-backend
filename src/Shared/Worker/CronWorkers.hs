@@ -10,6 +10,7 @@ import Shared.Service.Document.DocumentCleanService
 import Shared.Service.KnowledgeModel.Editor.Event.EditorEventService hiding (squash)
 import Shared.Service.Project.Comment.ProjectCommentService
 import Shared.Service.Project.Event.ProjectEventService hiding (squash)
+import Shared.Service.Project.Invitation.ProjectInvitationService (cleanProjectInvitations)
 import Shared.Service.Project.ProjectService
 import Shared.Service.Registry.Synchronization.RegistrySynchronizationService
 import Shared.Service.TemporaryFile.TemporaryFileService
@@ -66,7 +67,7 @@ cleanProjectWorker =
     { name = "CleanProjectWorker"
     , condition = (.serverConfig'.project.clean.enabled)
     , cron = (.serverConfig'.project.clean.cron)
-    , function = cleanProjects
+    , function = cleanProjects >> cleanProjectInvitations
     , wrapInTransaction = True
     }
 

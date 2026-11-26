@@ -104,6 +104,8 @@ data SettingsProjectsSharing = SettingsProjectsSharing
   { enabled :: Bool
   , defaultValue :: ProjectSharing
   , anonymousEnabled :: Bool
+  , invitationsEnabled :: Bool
+  , invitationExpiration :: Int
   }
   deriving (Generic, Eq, Show)
 

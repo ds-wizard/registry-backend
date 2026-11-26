@@ -14,6 +14,7 @@ import Shared.Api.Resource.Project.Acl.ProjectPermDTO
 import Shared.Api.Resource.Project.Detail.ProjectDetailDTO
 import Shared.Api.Resource.Project.Detail.ProjectDetailQuestionnaireDTO
 import Shared.Api.Resource.Project.Detail.ProjectDetailWsDTO
+import Shared.Api.Resource.Project.Invitation.ProjectInvitationDTO
 import Shared.Api.Resource.Project.ProjectContentChangeDTO
 import Shared.Api.Resource.Project.ProjectContentDTO
 import Shared.Api.Resource.Project.ProjectCreateDTO
@@ -105,8 +106,8 @@ toSimpleDTO project kmPackage knowledgeModelState documentTemplateState permissi
     , workspaceUuid = project.workspaceUuid
     }
 
-toDetailDTO :: ProjectDetail -> ProjectDetailDTO
-toDetailDTO ProjectDetail {..} =
+toDetailDTO :: ProjectDetail -> [ProjectInvitationDTO] -> ProjectDetailDTO
+toDetailDTO ProjectDetail {..} invitations =
   ProjectDetailDTO {..}
 
 toDetailProjectDTO :: ProjectDetailQuestionnaire -> M.Map String (M.Map U.UUID Int) -> M.Map String (M.Map U.UUID Int) -> KnowledgeModel -> Maybe U.UUID -> M.Map String Reply -> M.Map String [U.UUID] -> Maybe A.Value -> ProjectDetailQuestionnaireDTO
@@ -159,6 +160,7 @@ toChangeDTO project =
     { visibility = project.visibility
     , sharing = project.sharing
     , permissions = fmap toProjectPermChangeDTO project.permissions
+    , invitations = Nothing
     }
 
 toUserProjectPerm :: U.UUID -> U.UUID -> [String] -> U.UUID -> ProjectPerm

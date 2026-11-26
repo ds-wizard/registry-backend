@@ -13,6 +13,7 @@ userJohnCreate =
     , affiliation = Just "My University"
     , roleUuid = Just adminRole.uuid
     , password = "password"
+    , projectInvitationHash = Nothing
     }
 
 userJohnCreateDS :: UserCreateDTO

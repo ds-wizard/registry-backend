@@ -297,7 +297,7 @@ setProjectSharingTool =
       (,,)
         <$> projectUuidArgument
         <*> expectedUpdatedAtArgument
-        <*> changesArguments (jsonSchema (Proxy :: Proxy ProjectShareChangeDTO))
+        <*> changesArguments (withoutProperties ["invitations"] (jsonSchema (Proxy :: Proxy ProjectShareChangeDTO)))
         :: Arguments (U.UUID, Maybe UTCTime, Object)
 
 setSharing :: WizardRequestContextC s m => U.UUID -> Maybe UTCTime -> Object -> m McpProjectDetailDTO

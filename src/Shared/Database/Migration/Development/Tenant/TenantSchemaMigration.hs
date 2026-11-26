@@ -230,6 +230,8 @@ settingsTablesSql =
   \    sharing_enabled            boolean     NOT NULL, \
   \    sharing_default_value      varchar     NOT NULL, \
   \    sharing_anonymous_enabled  boolean     NOT NULL, \
+  \    sharing_invitations_enabled boolean    NOT NULL DEFAULT false, \
+  \    sharing_invitation_expiration integer  NOT NULL DEFAULT 14, \
   \    creation                   varchar     NOT NULL, \
   \    project_tagging_enabled    boolean     NOT NULL, \
   \    project_tagging_tags       varchar[]   NOT NULL, \
