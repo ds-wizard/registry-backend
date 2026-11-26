@@ -81,6 +81,7 @@ data AuditLogSettingsChanges = AuditLogSettingsChanges
   , enabled :: Maybe (Change Bool)
   , services :: Maybe (Change [SettingsSubmissionService])
   , regularSynchronization :: Maybe (Change AuditLogRegularSynchronization)
+  , exportAfterSynchronization :: Maybe (Change Bool)
   }
   deriving (Show, Eq, Generic)
 
@@ -120,4 +121,5 @@ noSettingsChanges =
     , enabled = Nothing
     , services = Nothing
     , regularSynchronization = Nothing
+    , exportAfterSynchronization = Nothing
     }

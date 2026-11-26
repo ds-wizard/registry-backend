@@ -212,6 +212,10 @@ componentCondition :: [String] -> String
 componentCondition components = f' "component IN (%s)" [generateQuestionMarks components]
 
 retryCondition :: String
-retryCondition =
-  "(state = 'NewPersistentCommandState' \
-  \  OR (state = 'ErrorPersistentCommandState' AND attempts < max_attempts AND updated_at < (now() - (2 ^ attempts - 1) * INTERVAL '1 min')))"
+retryCondition = f' "(state = 'NewPersistentCommandState' OR (%s AND updated_at < (now() - (2 ^ attempts - 1) * INTERVAL '1 min')))" [retryableErrorCondition]
+
+pendingCondition :: String
+pendingCondition = f' "(state = 'NewPersistentCommandState' OR (%s))" [retryableErrorCondition]
+
+retryableErrorCondition :: String
+retryableErrorCondition = "state = 'ErrorPersistentCommandState' AND attempts < max_attempts"

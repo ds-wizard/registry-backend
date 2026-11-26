@@ -17,6 +17,7 @@ import Shared.Model.Config.WizardServerConfig
 import Shared.Model.Context.ProgressReporter
 import Shared.Model.Context.RequestContext
 import Shared.Model.Context.Scope
+import Shared.Model.Mcp.McpTool
 import Shared.Model.Tenant.Limit.TenantLimitBundleChange
 import Shared.Model.User.RoleSimple
 import Shared.Model.Websocket.WebsocketRegistry
@@ -54,3 +55,4 @@ class (RequestContextC context ServerConfig m, WizardRequestContextType context)
   findTenantLimits :: U.UUID -> m TenantLimitBundleChange
   emitEvent :: AutomationEvent -> m ()
   runAutomationHook :: AutomationHook -> m AutomationHookDecision
+  checkMcpToolAvailable :: McpTool m -> m ()

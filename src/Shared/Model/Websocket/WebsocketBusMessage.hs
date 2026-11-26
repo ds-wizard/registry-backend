@@ -48,6 +48,9 @@ data WebsocketBusMessage
   | AnalyticsEtlFinished
       { tenantUuid :: U.UUID
       }
+  | AnalyticsExportUpdated
+      { tenantUuid :: U.UUID
+      }
   | UserTokensDeleted
       { tenantUuid :: U.UUID
       , userTokenUuids :: [U.UUID]

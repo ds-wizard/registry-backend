@@ -99,6 +99,8 @@ apply message =
       LogOutAll {..} -> logOutAll (tenantUuid, subscription, entityUuid)
       AnalyticsEtlFinished {..} ->
         broadcastLocal (tenantUuid, AnalyticsWebsocketSubscription, tenantUuid) AllRecipients toAnalyticsEtlFinishedMessage
+      AnalyticsExportUpdated {..} ->
+        broadcastLocal (tenantUuid, AnalyticsWebsocketSubscription, tenantUuid) AllRecipients toAnalyticsExportUpdatedMessage
       UserTokensDeleted {..} -> traverse_ (deleteFromCache . U.toString) userTokenUuids
 
 scheduleUserList :: forall s m. WizardRequestContextC s m => WebsocketEntityKey -> m ()

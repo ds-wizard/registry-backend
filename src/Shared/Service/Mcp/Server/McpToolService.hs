@@ -52,7 +52,10 @@ withMcpAuditLogSource caller toolName action = do
 toolAccess :: WizardRequestContextC s m => [McpToolset] -> McpTool m -> m (Either Value ())
 toolAccess toolsets tool
   | Just toolset <- tool.toolset, toolset `notElem` toolsets = return . Left $ toDisabledToolsetError toolset
-  | otherwise = maybe (Right ()) (Left . toMissingPermissionError) . listToMaybe <$> findMissingPermissions tool
+  | otherwise = maybe (toolAvailability tool) (return . Left . toMissingPermissionError) . listToMaybe =<< findMissingPermissions tool
+
+toolAvailability :: WizardRequestContextC s m => McpTool m -> m (Either Value ())
+toolAvailability tool = either (fmap (Left . toToolError) . toErrorMessage) (return . Right) =<< tryError (checkMcpToolAvailable tool)
 
 findMissingPermissions :: WizardRequestContextC s m => McpTool m -> m [String]
 findMissingPermissions tool = filterM (fmap (not . or) . traverse hasPermission . permissionAlternatives) tool.permissions

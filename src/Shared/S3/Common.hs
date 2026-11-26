@@ -14,6 +14,7 @@ import Data.Maybe (mapMaybe)
 import qualified Data.String as S
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
+import Data.Time (UTCTime)
 import qualified Data.UUID as U
 import Network.Minio
 import Network.Minio.S3API
@@ -188,6 +189,18 @@ createListObjectsFn = do
     getName (ListItemObject objectInfo) = Just . T.unpack . oiObject $ objectInfo
     getName _ = Nothing
 
+createListObjectsWithTenantFn :: RequestContextC s sc m => U.UUID -> String -> m [(String, UTCTime)]
+createListObjectsWithTenantFn tenantUuid prefix = do
+  bucketName <- getBucketName
+  sanitizedPrefix <- sanitizeObjectWithTenant tenantUuid prefix
+  logInfoI _CMP_S3 (f' "List objects with prefix: '%s'" [sanitizedPrefix])
+  let action = do
+        let itemStream = listObjects (T.pack bucketName) (Just . T.pack $ sanitizedPrefix) True :: C.ConduitM () ListItem Minio ()
+        let foldFn = CL.fold (\acc i -> acc ++ [i]) [] :: C.ConduitT ListItem C.Void Minio [ListItem]
+        C.connect itemStream foldFn
+  items <- runMinioClient action
+  return [(T.unpack . oiObject $ objectInfo, oiModTime objectInfo) | ListItemObject objectInfo <- items]
+
 createBucketExistsFn :: RequestContextC s sc m => m Bool
 createBucketExistsFn = do
   bucketName <- getBucketName
@@ -264,6 +277,17 @@ createPresignedGetObjectUrl object expirationInSeconds = do
   sanitizedObject <- sanitizeObject object
   logInfoI _CMP_S3 (f' "Presign get object url: '%s'" [sanitizedObject])
   let action = presignedGetObjectUrl (T.pack bucketName) (T.pack sanitizedObject) expirationInSeconds [] []
+  result <- runMinioClient action
+  return $ BS.unpack result
+
+createPresignedGetObjectUrlWithFileName :: RequestContextC s sc m => String -> Int -> String -> m String
+createPresignedGetObjectUrlWithFileName object expirationInSeconds fileName = do
+  bucketName <- getBucketName
+  sanitizedObject <- sanitizeObject object
+  logInfoI _CMP_S3 (f' "Presign get object url: '%s' as '%s'" [sanitizedObject, fileName])
+  let contentDisposition = BS.pack (f' "attachment; filename=\"%s\"" [fileName])
+  let queryParams = [("response-content-disposition", Just contentDisposition)]
+  let action = presignedGetObjectUrl (T.pack bucketName) (T.pack sanitizedObject) expirationInSeconds queryParams []
   result <- runMinioClient action
   return $ BS.unpack result
 

@@ -38,3 +38,6 @@ matchesRecipients CommentersAndEditors connection = connection.websocketPerm `el
 
 toAnalyticsEtlFinishedMessage :: Value
 toAnalyticsEtlFinishedMessage = object ["type" .= ("AnalyticsEtlFinished" :: String)]
+
+toAnalyticsExportUpdatedMessage :: Value
+toAnalyticsExportUpdatedMessage = object ["type" .= ("AnalyticsExportUpdated" :: String)]
