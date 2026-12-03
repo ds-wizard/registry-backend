@@ -71,7 +71,10 @@ validateJwtToken tokenHeader = do
 isTokenExistsInDb :: WizardHandlerC s sm r rm => UserTokenClaimsDTO -> Maybe String -> sm UserToken
 isTokenExistsInDb userTokenClaims mServerUrl = do
   let tokenUuid = userTokenClaims.tokenUuid
-  runInUnauthService mServerUrl NoTransaction $ catchError (findUserTokenByUuid tokenUuid) (handleError tokenUuid)
+  userToken <- runInUnauthService mServerUrl NoTransaction $ catchError (findUserTokenByUuid tokenUuid) (handleError tokenUuid)
+  if userToken.userUuid == userTokenClaims.userUuid && userToken.tenantUuid == userTokenClaims.tenantUuid
+    then return userToken
+    else throwError =<< (sendError . UnauthorizedError . _ERROR_VALIDATION__TOKEN_ABSENCE . U.toString $ tokenUuid)
   where
     handleError tokenUuid (NotExistsError _) = throwError $ UnauthorizedError (_ERROR_VALIDATION__TOKEN_ABSENCE . U.toString $ tokenUuid)
     handleError tokenUuid error = throwError error

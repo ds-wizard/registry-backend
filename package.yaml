@@ -169,6 +169,7 @@ _test-dependencies: &test-dependencies
     - random
     - regex-compat
     - insert-ordered-containers
+    - jose-jwt
     - jsonschema
     - memory
     - resource-pool
