@@ -85,7 +85,7 @@ addComment projectUuid mCreatedByUuid now event = do
   let comment = toComment event tenantUuid mCreatedByUuid now
   if event.newThread
     then void $ insertProjectThreadAndComment (toCommentThread event projectUuid tenantUuid mCreatedByUuid now) comment
-    else void $ insertProjectComment comment
+    else void $ insertProjectCommentAndTouchThread comment
 
 checkThreadOfProject :: WizardRequestContextC s m => U.UUID -> U.UUID -> m ()
 checkThreadOfProject projectUuid threadUuid = do

@@ -34,6 +34,19 @@ insertProjectThreadAndComment thread comment = do
   let action conn = execute conn sql params
   runDB action
 
+insertProjectCommentAndTouchThread :: WizardRequestContextC s m => ProjectComment -> m Int64
+insertProjectCommentAndTouchThread comment = do
+  let sql =
+        fromString $
+          f'
+            "INSERT INTO %s VALUES (%s); \
+            \UPDATE project_comment_thread SET updated_at = ? WHERE uuid = ? AND tenant_uuid = ?; "
+            [entityName, generateQuestionMarks' comment]
+  let params = toRow comment ++ [toField comment.createdAt, toField comment.threadUuid, toField comment.tenantUuid]
+  logInsertAndUpdate sql params
+  let action conn = execute conn sql params
+  runDB action
+
 updateProjectCommentById :: WizardRequestContextC s m => ProjectComment -> m ProjectComment
 updateProjectCommentById entity = do
   tenantUuid <- asks (.tenantUuid')
