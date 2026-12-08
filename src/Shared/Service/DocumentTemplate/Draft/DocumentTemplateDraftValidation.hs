@@ -31,10 +31,11 @@ validateChangeDto reqDto dt = do
 validateReleasedVersion :: WizardRequestContextC s m => DocumentTemplateDraftChangeDTO -> DocumentTemplate -> m ()
 validateReleasedVersion reqDto dt = do
   dts <- findDocumentTemplatesByIdInWorkspace reqDto.id dt.workspaceUuid
-  let released = filter (\t -> t.uuid /= dt.uuid && t.phase /= DraftDocumentTemplatePhase && sameMajor t.version) dts
-  traverse_ (validateIsVersionHigher reqDto.version . (.version)) released
+  let released = filter (\t -> t.uuid /= dt.uuid && t.phase /= DraftDocumentTemplatePhase && sameLine 1 t.version) dts
+  let sameMinor = filter (sameLine 2 . (.version)) released
+  traverse_ (validateIsVersionHigher reqDto.version . (.version)) (if null sameMinor then released else sameMinor)
   where
-    sameMajor version = take 1 (splitVersion version) == take 1 (splitVersion reqDto.version)
+    sameLine n version = take n (splitVersion version) == take n (splitVersion reqDto.version)
 
 validatePhase :: WizardRequestContextC s m => U.UUID -> DocumentTemplatePhase -> m ()
 validatePhase dtUuid newPhase = do
