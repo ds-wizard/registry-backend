@@ -79,6 +79,7 @@ elem
 Elemente
 elems
 elif
+endautoescape
 endfor
 endif
 endmacro
@@ -253,6 +254,7 @@ Unpadded
 unpushed
 Unrender
 unsetup
+unsnoc
 unwords
 urlencode
 urlize
