@@ -5,6 +5,7 @@ import qualified Data.Aeson.Key as K
 import qualified Data.Aeson.KeyMap as KM
 import qualified Data.ByteString.Char8 as BS
 import Data.List (find)
+import Data.Maybe (mapMaybe)
 import Data.Proxy
 import qualified Data.UUID as U
 
@@ -138,7 +139,8 @@ readDocumentTemplateAssets =
 
 readAssets :: WizardRequestContextC s m => U.UUID -> [String] -> m Value
 readAssets dtUuid paths = do
-  assets <- filter ((`elem` paths) . (.fileName)) <$> getAssets mcpTemporaryFileExpiration dtUuid
+  allAssets <- getAssets mcpTemporaryFileExpiration dtUuid
+  let assets = mapMaybe (\path -> find ((== path) . (.fileName)) allAssets) paths
   contents <- traverse (assetContent dtUuid) assets
   let missing = filter (\path -> not (any ((== path) . (.fileName)) assets)) paths
   return $ object ["assets" .= contents, "missing" .= missing]
