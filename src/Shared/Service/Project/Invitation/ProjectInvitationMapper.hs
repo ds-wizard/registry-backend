@@ -28,7 +28,8 @@ toInvitationDTO invitation invitedBy =
 toInfoDTO :: Project -> ProjectInvitation -> Maybe User -> ProjectInvitationState -> ProjectInvitationInfoDTO
 toInfoDTO project invitation mInviter state =
   ProjectInvitationInfoDTO
-    { projectName = project.name
+    { projectUuid = project.uuid
+    , projectName = project.name
     , inviter = fmap toInviterDTO mInviter
     , maskedEmail = maskEmail invitation.email
     , perms = invitation.perms

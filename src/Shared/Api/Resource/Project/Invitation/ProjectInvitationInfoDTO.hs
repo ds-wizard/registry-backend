@@ -1,11 +1,13 @@
 module Shared.Api.Resource.Project.Invitation.ProjectInvitationInfoDTO where
 
+import qualified Data.UUID as U
 import GHC.Generics
 
 import Shared.Model.Project.Invitation.ProjectInvitationState
 
 data ProjectInvitationInfoDTO = ProjectInvitationInfoDTO
-  { projectName :: String
+  { projectUuid :: U.UUID
+  , projectName :: String
   , inviter :: Maybe ProjectInvitationInviterDTO
   , maskedEmail :: String
   , perms :: [String]
