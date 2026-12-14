@@ -69,10 +69,10 @@ toHttpRequest integration variables secrets q = do
 
 renderRequestParts :: ApiIntegration -> Value -> Value -> IO (Either String String, Either String [MapEntry String String], Either String (Maybe String))
 renderRequestParts integration context urlContext = do
-  resultUrl <- renderJinjaSingle integration.requestUrl urlContext
+  resultUrl <- renderJinjaSingle (withoutAutoescape integration.requestUrl) urlContext
   resultHeaders <- renderHttpHeaders integration.requestHeaders context
   resultBody <- case integration.requestBody of
-    Just body -> fmap (fmap Just) $ renderJinjaSingle body context
+    Just body -> fmap (fmap Just) $ renderJinjaSingle (withoutAutoescape body) context
     Nothing -> return $ Right Nothing
   return (resultUrl, resultHeaders, resultBody)
 
@@ -81,7 +81,7 @@ renderHttpHeaders headers context =
   let keys = map (\(MapEntry k _) -> k) headers
       values = map (\(MapEntry _ v) -> v) headers
    in do
-        renderedValues <- renderJinjaMultiple values context
+        renderedValues <- renderJinjaMultiple (fmap withoutAutoescape values) context
         let renderedHeaders = zipWith zipper keys renderedValues
         let (errs, oks) = partitionEithers renderedHeaders
         return $
@@ -103,3 +103,6 @@ prepareContext variables secrets q =
       secretsValue = mapToObject secrets
       context qValue = object ["variables" .= variablesValue, "secrets" .= secretsValue, "q" .= string qValue, "rawQ" .= string q]
    in (context q, context (encode q))
+
+withoutAutoescape :: String -> String
+withoutAutoescape template = "{% autoescape false %}" ++ template ++ "{% endautoescape %}"
