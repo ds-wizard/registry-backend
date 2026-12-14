@@ -8,6 +8,7 @@ import Control.Monad.Reader (asks)
 import Data.Map.Strict as M
 
 import Shared.Integration.Http.Common.HttpClient
+import Shared.Integration.Http.Common.ResponseMapper (toResponseErrorMessage)
 import Shared.Integration.Http.TypeHint.RequestMapper
 import Shared.Integration.Http.TypeHint.ResponseMapper
 import Shared.Integration.Resource.TypeHint.TypeHintIDTO

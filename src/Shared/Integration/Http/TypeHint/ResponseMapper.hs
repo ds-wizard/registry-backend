@@ -2,13 +2,10 @@ module Shared.Integration.Http.TypeHint.ResponseMapper (
   toRetrieveTypeHintsResponse,
   toTypeHintTestResponse,
   toTypeHintTestResponseError,
-  toResponseErrorMessage,
   maskSecretsInResponse,
 ) where
 
-import Control.Exception (SomeException, displayException, fromException)
 import Data.Aeson
-import qualified Data.ByteString.Char8 as BS
 import qualified Data.ByteString.Lazy as BSL
 import Data.Either (rights)
 import Data.List (lookup)
@@ -94,62 +91,6 @@ toTypeHintTestResponse testRequest httpResponse
     status = statusCode . responseStatus $ httpResponse
     contentType = fmap (T.unpack . T.decodeUtf8) $ lookup hContentType (responseHeaders httpResponse)
     body = TL.unpack . TL.decodeUtf8 $ responseBody httpResponse
-
-toResponseErrorMessage :: SomeException -> String
-toResponseErrorMessage e =
-  case fromException e of
-    Just (HttpExceptionRequest _ content) -> describeContent content
-    Just (InvalidUrlException url reason) ->
-      "Invalid URL: " ++ url ++ " (" ++ reason ++ ")."
-    Nothing -> displayException e
-  where
-    describeContent :: HttpExceptionContent -> String
-    describeContent (StatusCodeException resp _) =
-      "HTTP error code returned: " ++ show (responseStatus resp) ++ "."
-    describeContent (TooManyRedirects _) =
-      "Too many redirects: the server responded with too many redirects for a request."
-    describeContent OverlongHeaders =
-      "Response headers too large: too many total bytes in the HTTP header were returned by the server."
-    describeContent ResponseTimeout =
-      "Response timed out: the server took too long to return a response."
-    describeContent ConnectionTimeout =
-      "Connection timed out: attempting to connect to the server timed out."
-    describeContent (ConnectionFailure _) =
-      "Connection failure: the service does not exist or is not reachable."
-    describeContent (InvalidStatusLine _) =
-      "Invalid status line: the status line returned by the server could not be parsed."
-    describeContent (InvalidHeader bs) =
-      "Invalid header: the given response header '" ++ BS.unpack bs ++ "' could not be parsed."
-    describeContent (InvalidRequestHeader bs) =
-      "Invalid request header: the given request header " ++ BS.unpack bs ++ " is not compliant."
-    describeContent (InternalException _) =
-      "Internal exception: an exception was raised by an underlying library when performing the request."
-    describeContent (ProxyConnectException host port status) =
-      "Proxy connect failed: " ++ BS.unpack host ++ ":" ++ show port ++ " - " ++ show status ++ "."
-    describeContent NoResponseDataReceived =
-      "No response data received."
-    describeContent TlsNotSupported =
-      "TLS is not supported by the HTTP manager."
-    describeContent (WrongRequestBodyStreamSize expected actual) =
-      "Request body size mismatch: expected " ++ show expected ++ ", got " ++ show actual ++ "."
-    describeContent (ResponseBodyTooShort expected actual) =
-      "Response body too short: expected " ++ show expected ++ ", got " ++ show actual ++ "."
-    describeContent InvalidChunkHeaders =
-      "Invalid chunk headers: a chunked response body had invalid headers."
-    describeContent IncompleteHeaders =
-      "Incomplete headers received: an incomplete set of response headers were returned."
-    describeContent (InvalidDestinationHost bs) =
-      "Invalid destination host: " ++ BS.unpack bs
-    describeContent (HttpZlibException _) =
-      "Zlib exception: an exception was thrown when inflating a response body."
-    describeContent (InvalidProxyEnvironmentVariable name val) =
-      "Invalid proxy environment variable " ++ T.unpack name ++ " = " ++ T.unpack val ++ "."
-    describeContent ConnectionClosed =
-      "Connection already closed."
-    describeContent (InvalidProxySettings txt) =
-      "Invalid proxy settings: " ++ T.unpack txt ++ "."
-    describeContent TooManyHeaderFields =
-      "Too many header fields: the server returned too many header fields in the response."
 
 maskSecretsInResponse :: M.Map String String -> TypeHintExchange -> TypeHintExchange
 maskSecretsInResponse secrets exchange = exchange {response = maskResponse exchange.response}

@@ -30,7 +30,7 @@ extractPath :: Request -> String
 extractPath request = (BS.unpack . rawPathInfo $ request) ++ (BS.unpack . maskQueryString . rawQueryString $ request)
 
 -- The credentials that arrive in a query: the token of a websocket, the authorization code and ID token of an
--- OpenID callback and the hash of a password reset, activation or e-mail change link
+-- OpenID callback, the SAML response of a redirect binding and the hash of a password reset, activation or e-mail change link
 maskQueryString :: BS.ByteString -> BS.ByteString
 maskQueryString = BS.intercalate "&" . fmap mask . BS.split '&'
   where
@@ -38,7 +38,7 @@ maskQueryString = BS.intercalate "&" . fmap mask . BS.split '&'
       case BS.breakSubstring "=" param of
         (name, value) | not (BS.null value) && mk (BS.dropWhile (== '?') name) `elem` maskedParams -> name <> "=***"
         _ -> param
-    maskedParams = ["Authorization", "code", "id_token", "hash"]
+    maskedParams = ["Authorization", "code", "id_token", "hash", "SAMLResponse"]
 
 extractMethod :: Request -> String
 extractMethod = BS.unpack . requestMethod

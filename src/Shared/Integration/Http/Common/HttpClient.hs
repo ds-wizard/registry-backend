@@ -32,6 +32,7 @@ import Network.Wreq (
 import Network.Wreq.Types (Options (..))
 
 import Shared.Constant.Component
+import Shared.Integration.Http.Common.ResponseMapper (toResponseErrorMessage)
 import Shared.Localization.Messages.Internal
 import Shared.Model.Context.RequestContext
 import Shared.Model.Error.Error
@@ -76,7 +77,7 @@ runRequest' req responseMapper = do
             f' "Request Failed\nStatus Code: %s\nResponse Body: %s" [show sc, show . responseBody $ response]
     Left error -> do
       logResponseErrorGeneral error
-      return . Left $ f' "Request failed\nError: %s" [show error]
+      return . Left $ f' "Request failed\nError: %s" [toResponseErrorMessage error]
 
 runRequestIO' :: RequestContextC s sc m => HttpRequest -> (Response BSL.ByteString -> IO (Either String a)) -> m (Either String a)
 runRequestIO' req responseMapper = do
@@ -101,7 +102,7 @@ runRequestIO'With httpClientManager req responseMapper = do
             f' "Request Failed\nStatus Code: %s\nResponse Body: %s" [show sc, show . responseBody $ response]
     Left error -> do
       logResponseErrorGeneral error
-      return . Left $ f' "Request failed\nError: %s" [show error]
+      return . Left $ f' "Request failed\nError: %s" [toResponseErrorMessage error]
 
 runSimpleRequest :: RequestContextC s sc m => HttpRequest -> m (Either E.SomeException (Response BSL.ByteString))
 runSimpleRequest req = do
@@ -144,7 +145,7 @@ logRequestMultipart request =
     Just multipart -> logInfoI _CMP_INTEGRATION (f' "Request Multipart (key: '%s', fileName: '%s', contentType: '%s')" [multipart.key, show multipart.fileName, show multipart.contentType])
     Nothing -> logInfoI _CMP_INTEGRATION "Request Multipart: Not used"
 
-logResponseErrorGeneral error = logInfoI _CMP_INTEGRATION (f' "Request failed: '%s'" [show error])
+logResponseErrorGeneral error = logInfoI _CMP_INTEGRATION (f' "Request failed: '%s'" [toResponseErrorMessage error])
 
 logResponseErrorBody response =
   logInfoI _CMP_INTEGRATION ("Response Message: '" ++ show (responseBody response) ++ "'")
