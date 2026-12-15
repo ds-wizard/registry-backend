@@ -2,10 +2,10 @@ module Shared.Util.Uuid where
 
 import Data.Maybe (fromJust)
 import qualified Data.UUID as U
-import System.Random
+import Data.UUID.V4 (nextRandom)
 
 generateUuid :: IO U.UUID
-generateUuid = randomIO
+generateUuid = nextRandom
 
 u' :: String -> U.UUID
 u' = fromJust . U.fromString
