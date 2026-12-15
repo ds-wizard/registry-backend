@@ -1,5 +1,6 @@
 module Shared.Util.ValueFormat where
 
+import Data.Char (isHexDigit)
 import Data.Either (isRight)
 import Data.Maybe (listToMaybe, mapMaybe)
 import Data.Time
@@ -29,7 +30,8 @@ isUrl :: String -> Bool
 isUrl = maybe False ((`elem` ["http:", "https:"]) . uriScheme) . parseAbsoluteURI
 
 isHexColor :: String -> Bool
-isHexColor = matchesPosixRegex "^#[0-9a-fA-F]{6}$"
+isHexColor ('#' : digits) = length digits == 6 && all isHexDigit digits
+isHexColor _ = False
 
 matchesPosixRegex :: String -> String -> Bool
 matchesPosixRegex regex value = either (const False) (`matchTest` value) (compilePosixRegex regex)

@@ -1,6 +1,7 @@
 module Shared.Service.Settings.OrganizationSettingsService where
 
 import Control.Monad.Reader (asks)
+import Data.Foldable (traverse_)
 import qualified Data.UUID as U
 
 import Shared.Api.Resource.Settings.SettingsDTO
@@ -17,6 +18,7 @@ import Shared.Model.Settings.Settings
 import Shared.Model.Settings.SettingsEM ()
 import Shared.Service.Settings.SettingsAuditLog
 import Shared.Service.Settings.SettingsService
+import Shared.Service.Workspace.WorkspaceService (validatePrimaryColor)
 
 getSettingsAuthentication :: WizardRequestContextC s m => m (SettingsDTO SettingsAuthentication)
 getSettingsAuthentication = getOrganizationSettings findSettingsAuthentication
@@ -46,7 +48,12 @@ getSettingsLookAndFeel :: WizardRequestContextC s m => m (SettingsDTO SettingsLo
 getSettingsLookAndFeel = getOrganizationSettings findSettingsLookAndFeel
 
 modifySettingsLookAndFeel :: WizardRequestContextC s m => SettingsDTO SettingsLookAndFeel -> m (SettingsDTO SettingsLookAndFeel)
-modifySettingsLookAndFeel = modifyOrganizationSettings (OrganizationSettings findSettingsLookAndFeel saveSettingsLookAndFeel (al_updateSection "lookAndFeel" lookAndFeelChanges))
+modifySettingsLookAndFeel = modifyOrganizationSettings (OrganizationSettings findSettingsLookAndFeel saveValidSettingsLookAndFeel (al_updateSection "lookAndFeel" lookAndFeelChanges))
+
+saveValidSettingsLookAndFeel :: WizardRequestContextC s m => U.UUID -> SettingsLookAndFeel -> m ()
+saveValidSettingsLookAndFeel tenantUuid lookAndFeel = do
+  traverse_ validatePrimaryColor lookAndFeel.primaryColor
+  saveSettingsLookAndFeel tenantUuid lookAndFeel
 
 getSettingsRegistry :: WizardRequestContextC s m => m (SettingsDTO SettingsRegistry)
 getSettingsRegistry = getOrganizationSettings findDecryptedSettingsRegistry
