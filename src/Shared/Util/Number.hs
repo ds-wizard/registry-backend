@@ -1,5 +1,6 @@
 module Shared.Util.Number where
 
+import Crypto.Number.Generate (generateBetween)
 import System.Random
 
 generateInt :: Int -> IO Int
@@ -8,4 +9,4 @@ generateInt max = do
   return $ number `mod` max
 
 generateIntInRange :: Int -> Int -> IO Int
-generateIntInRange min max = randomRIO (min, max)
+generateIntInRange min max = fromInteger <$> generateBetween (toInteger min) (toInteger max)
