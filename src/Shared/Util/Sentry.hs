@@ -184,6 +184,7 @@ ignoredExceptionMessages =
   [ "Network.Socket.recvBuf: resource vanished"
   , "Network.Socket.sendBuf: resource vanished"
   , "Warp: Request headers did not finish transmission"
+  , "Warp: Incomplete request headers"
   , "Warp: Client closed connection prematurely"
   , "Thread killed by timeout manager"
   ]
