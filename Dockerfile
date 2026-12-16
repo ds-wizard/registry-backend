@@ -24,7 +24,7 @@ ARG BUILDARCH
 ARG TARGETARCH
 ARG CHISEL_VERSION=v1.5.1
 RUN apt-get update \
- && apt-get -qq -y install --no-install-recommends ca-certificates curl \
+ && apt-get -qq -y install --no-install-recommends ca-certificates curl jq zstd \
  && case "$BUILDARCH" in \
       amd64) SUM=89612f46de83e850aae11fca26a32a22cc2964891f2cc538211b906787d2b83e4496fa203a5074e06a9932f1fbe84a73 ;; \
       arm64) SUM=5beb26c4ce29741493e7481139742b1af1b087eab043d102313d9a5caaf665169678db4c980a62098376841220f15577 ;; \
@@ -47,6 +47,18 @@ RUN apt-get update \
       libpython3.12-stdlib_pydoc libpython3.12-stdlib_text libpython3.12-stdlib_unix libpython3.12-stdlib_extras \
  && echo 'user:x:10000:10001::/app:/usr/sbin/nologin' >> /rootfs/etc/passwd \
  && echo 'user:x:10001:' >> /rootfs/etc/group
+# dpkg records of the cut packages, from the chisel manifest in the distroless layout, so image
+# scanners match Ubuntu's package versions (with their backported fixes) instead of the bare binaries
+RUN mkdir -p /rootfs/var/lib/dpkg/status.d && cd /rootfs \
+ && zstd -dc var/lib/chisel/manifest.wall > /tmp/manifest.jsonl \
+ && jq -r 'select(.kind == "package") | "\(.name) \(.version) \(.arch)"' /tmp/manifest.jsonl \
+  | while read -r NAME VERSION ARCH; do \
+      SOURCE=$(apt-cache show "$NAME=$VERSION" 2>/dev/null | sed -n 's/^Source: //p' | head -n 1); \
+      { printf 'Package: %s\nStatus: install ok installed\nVersion: %s\nArchitecture: %s\n' "$NAME" "$VERSION" "$ARCH"; \
+        [ -z "$SOURCE" ] || printf 'Source: %s\n' "$SOURCE"; } > var/lib/dpkg/status.d/$NAME; \
+      jq -r --arg slice "${NAME}_" 'select(.kind == "path" and .sha256 != null and any(.slices[]; startswith($slice))) | .path[1:]' /tmp/manifest.jsonl \
+        | xargs -r md5sum > var/lib/dpkg/status.d/$NAME.md5sums; \
+    done
 
 FROM scratch
 COPY --from=rootfs /rootfs /
