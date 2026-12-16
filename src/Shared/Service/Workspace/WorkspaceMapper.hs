@@ -76,6 +76,7 @@ toMember membership role user =
     , email = user.email
     , gravatarHash = createGravatarHash user.email
     , imageUrl = user.imageUrl
+    , affiliation = user.affiliation
     , createdAt = membership.createdAt
     , role = role
     }

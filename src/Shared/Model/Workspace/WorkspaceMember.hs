@@ -13,6 +13,7 @@ data WorkspaceMember = WorkspaceMember
   , email :: String
   , gravatarHash :: String
   , imageUrl :: Maybe String
+  , affiliation :: Maybe String
   , createdAt :: UTCTime
   , role :: RoleSimple
   }

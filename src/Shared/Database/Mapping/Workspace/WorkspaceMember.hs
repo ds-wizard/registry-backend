@@ -16,6 +16,7 @@ instance FromRow WorkspaceMember where
     email <- field
     let gravatarHash = createGravatarHash email
     imageUrl <- field
+    affiliation <- field
     createdAt <- field
     roleUuid <- field
     roleName <- field

@@ -44,7 +44,7 @@ findWorkspaceMembersPage :: RequestContextC s sc m => U.UUID -> Maybe String -> 
 findWorkspaceMembersPage workspaceUuid mQuery pageable sort = do
   tenantUuid <- asks (.tenantUuid')
   let withSelect =
-        "SELECT u.uuid, u.first_name, u.last_name, u.email, u.image_url, wm.created_at, r.uuid AS role_uuid, r.name AS role_name, r.permissions AS role_permissions \
+        "SELECT u.uuid, u.first_name, u.last_name, u.email, u.image_url, u.affiliation, wm.created_at, r.uuid AS role_uuid, r.name AS role_name, r.permissions AS role_permissions \
         \FROM workspace_membership wm \
         \JOIN user_entity u ON u.uuid = wm.user_uuid AND u.tenant_uuid = wm.tenant_uuid AND u.machine = false \
         \JOIN role r ON r.uuid = wm.role_uuid \
