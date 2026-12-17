@@ -152,6 +152,7 @@ _test-dependencies: &test-dependencies
     - base
     - aeson
     - aeson-qq
+    - amazonka
     - async
     - bytestring
     - cache
@@ -172,6 +173,7 @@ _test-dependencies: &test-dependencies
     - jose-jwt
     - jsonschema
     - memory
+    - minio-hs
     - resource-pool
     - servant
     - servant-server

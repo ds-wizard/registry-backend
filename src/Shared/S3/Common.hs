@@ -1,5 +1,6 @@
 module Shared.S3.Common where
 
+import qualified Amazonka as AWS
 import Control.Monad (unless)
 import Control.Monad.Except (throwError)
 import Control.Monad.Reader (ask, liftIO)
@@ -14,11 +15,12 @@ import Data.Maybe (mapMaybe)
 import qualified Data.String as S
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
-import Data.Time (UTCTime)
+import Data.Time (UTCTime, addUTCTime, getCurrentTime)
 import qualified Data.UUID as U
 import Network.Minio
 import Network.Minio.S3API
 
+import Shared.Integration.Aws.Common
 import Shared.Localization.Messages.Internal
 import Shared.Model.Config.ServerConfig
 import Shared.Model.Context.RequestContext
@@ -27,15 +29,37 @@ import Shared.Util.JSON
 import Shared.Util.Logger
 
 createS3Client serverConfig manager = do
-  let connectionInfo =
-        setCreds
-          (CredentialValue (S.fromString serverConfig.username) (S.fromString serverConfig.password) Nothing)
-          (S.fromString serverConfig.url)
+  connectionInfo <- liftIO $ setS3Credentials serverConfig (S.fromString serverConfig.url)
   let connectionInfoWithRegion =
         case serverConfig.region of
           Just reg -> setRegion (T.pack reg) connectionInfo
           Nothing -> connectionInfo
   liftIO $ mkMinioConn connectionInfoWithRegion manager
+
+setS3Credentials :: ServerConfigS3 -> ConnectInfo -> IO ConnectInfo
+setS3Credentials serverConfig connectionInfo =
+  if null serverConfig.username
+    then setSTSCredential AwsDefaultCredentials connectionInfo
+    else return $ setCreds (CredentialValue (S.fromString serverConfig.username) (S.fromString serverConfig.password) Nothing) connectionInfo
+
+data AwsDefaultCredentials = AwsDefaultCredentials
+
+instance STSCredentialProvider AwsDefaultCredentials where
+  retrieveSTSCredentials _ _ manager = do
+    authEnv <- discoverAwsAuth manager
+    now <- getCurrentTime
+    return (toCredentialValue authEnv, ExpiryTime $ credentialsRefreshTime now authEnv.expiration)
+  getSTSEndpoint _ = Nothing
+
+toCredentialValue :: AWS.AuthEnv -> CredentialValue
+toCredentialValue (AWS.AuthEnv (AWS.AccessKey accessKey) (AWS.Sensitive (AWS.SecretKey secretKey)) mSessionToken _) =
+  CredentialValue (fromBS accessKey) (fromBS secretKey) (fmap (\(AWS.Sensitive (AWS.SessionToken token)) -> fromBS token) mSessionToken)
+  where
+    fromBS :: S.IsString a => BS.ByteString -> a
+    fromBS = S.fromString . BS.unpack
+
+credentialsRefreshTime :: UTCTime -> Maybe AWS.ISO8601 -> UTCTime
+credentialsRefreshTime now = maybe (addUTCTime 3600 now) (addUTCTime (-900) . AWS.fromTime)
 
 createGetObjectFn :: RequestContextC s sc m => String -> m BS.ByteString
 createGetObjectFn object = do
