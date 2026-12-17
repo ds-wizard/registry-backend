@@ -56,11 +56,11 @@ resolveConfigBytes defaultPath = do
 fetchFromAppConfig :: FilePath -> IO (Maybe (ByteString, String, MVar () -> IO ()))
 fetchFromAppConfig defaultPath = do
   mAppId <- lookupEnv "AWS_APP_CONFIG"
-  mAccessKeyId <- lookupEnv "AWS_ACCESS_KEY_ID"
-  mSecretAccessKey <- lookupEnv "AWS_SECRET_ACCESS_KEY"
+  accessKeyId <- fromMaybe "" <$> lookupEnv "AWS_ACCESS_KEY_ID"
+  secretAccessKey <- fromMaybe "" <$> lookupEnv "AWS_SECRET_ACCESS_KEY"
   mRegion <- lookupEnv "AWS_REGION"
-  case (mAppId, mAccessKeyId, mSecretAccessKey, mRegion) of
-    (Just appId, Just accessKeyId, Just secretAccessKey, Just region) -> do
+  case (mAppId, mRegion) of
+    (Just appId, Just region) -> do
       let envIdentifier = "Default"
       let profileIdentifier = replace "." "-" . last . splitOn "/" $ defaultPath
       debug <- isDebugEnabled
