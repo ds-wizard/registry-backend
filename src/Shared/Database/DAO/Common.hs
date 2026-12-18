@@ -103,15 +103,27 @@ runOneEntityDB' entityName action queryParams = do
 logQuery :: (RequestContextC s sc m, ToRow q) => Query -> q -> m ()
 logQuery sql params = do
   context <- ask
-  exploded <-
-    case context.dbConnection' of
-      Just dbConnection -> liftIO $ formatQuery dbConnection sql params
-      Nothing -> liftIO $ withResource context.dbPool' (\c -> formatQuery c sql params)
-  let formatted = trim . BS.unpack $ exploded
-  logInfoI _CMP_DATABASE formatted
+  if context.serverConfig'.logging'.databaseDebug
+    then do
+      exploded <-
+        case context.dbConnection' of
+          Just dbConnection -> liftIO $ formatQuery dbConnection sql params
+          Nothing -> liftIO $ withResource context.dbPool' (\c -> formatQuery c sql params)
+      logInfoI _CMP_DATABASE (trim . BS.unpack $ exploded)
+    else logSqlTemplate sql
 
 logInsertAndUpdate :: (RequestContextC s sc m, ToRow q) => Query -> q -> m ()
 logInsertAndUpdate sql params = do
+  context <- ask
+  if context.serverConfig'.logging'.databaseDebug
+    then logInsertAndUpdateWithParameters sql params
+    else logSqlTemplate sql
+
+logSqlTemplate :: RequestContextC s sc m => Query -> m ()
+logSqlTemplate = logInfoI _CMP_DATABASE . trim . BS.unpack . fromQuery
+
+logInsertAndUpdateWithParameters :: (RequestContextC s sc m, ToRow q) => Query -> q -> m ()
+logInsertAndUpdateWithParameters sql params = do
   context <- ask
   let sqlTemplate = replace "?" "%s" . trim . BS.unpack . fromQuery $ sql
   parameters <- liftIO $
