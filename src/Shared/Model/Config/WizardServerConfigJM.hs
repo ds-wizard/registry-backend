@@ -75,6 +75,7 @@ instance FromJSON ServerConfigGeneral where
             Just privateKey -> return privateKey
             Nothing -> fail _ERROR_SERVICE_CONFIG__VALIDATION_CFG_RSA_PRIVATE_KEY_FORMAT
         Nothing -> return dummyRsaPrivateKey
+    requireOwnRsaKey <- o .:? "requireOwnRsaKey" .!= defaultGeneral.requireOwnRsaKey
     integrationConfig <- o .:? "integrationConfig" .!= defaultGeneral.integrationConfig
     privacyUrl <- o .:? "privacyUrl"
     termsOfServiceUrl <- o .:? "termsOfServiceUrl"
