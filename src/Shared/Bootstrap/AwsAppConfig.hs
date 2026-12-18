@@ -72,8 +72,8 @@ fetchFromAppConfig defaultPath = do
       (yamlBytes, nextToken, intervalSec) <- fetchInitialConfig accessKeyId secretAccessKey region appId envIdentifier profileIdentifier
       logInfo $
         f'
-          "initial configuration loaded (%s bytes); next poll in %ss; next token=%s"
-          [show (BS.length yamlBytes), show intervalSec, take 8 (T.unpack nextToken)]
+          "initial configuration loaded (%s bytes); next poll in %ss"
+          [show (BS.length yamlBytes), show intervalSec]
       return $ Just (yamlBytes, profileIdentifier, pollLoop debug accessKeyId secretAccessKey region nextToken intervalSec)
     _ -> return Nothing
 
@@ -102,7 +102,7 @@ pollLoop debug accessKeyId secretAccessKey region initialToken initialInterval s
     loop token interval iter = do
       threadDelay (interval * 1000000)
       let iter' = iter + 1
-      logDebug debug $ f' "poll #%s (token=%s)" [show iter', take 8 (T.unpack token)]
+      logDebug debug $ f' "poll #%s" [show iter']
       result <-
         try $
           runAwsRequest accessKeyId secretAccessKey region $ \env ->
@@ -125,8 +125,8 @@ pollLoop debug accessKeyId secretAccessKey region initialToken initialInterval s
             _ -> do
               logDebug debug $
                 f'
-                  "poll #%s no change; next poll in %ss; next token=%s"
-                  [show iter', show nextInterval, take 8 (T.unpack nextToken)]
+                  "poll #%s no change; next poll in %ss"
+                  [show iter', show nextInterval]
               loop nextToken nextInterval iter'
 
 -- ---------------------------------------------------------------------------
