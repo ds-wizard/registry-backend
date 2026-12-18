@@ -141,8 +141,8 @@ applyEnvVariable envVariableName oldValue updateFn = do
         Right envVariable -> do
           print $ f' "Config: Applying env variable %s" [envVariableName]
           return . updateFn $ envVariable
-        Left error -> do
-          print $ f' "Config: Failed to decode env variable '%s' with the value '%s'" [envVariableName, envVariableS]
+        Left _ -> do
+          print $ f' "Config: Failed to decode env variable '%s'" [envVariableName]
           return $ updateFn oldValue
     Nothing -> return $ updateFn oldValue
 

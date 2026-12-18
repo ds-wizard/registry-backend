@@ -5,6 +5,7 @@ import qualified Data.ByteString.Char8 as BS
 import qualified Data.ByteString.Lazy.Char8 as LBS
 import qualified Data.CaseInsensitive as CI
 import qualified Data.List as L
+import qualified Data.Set as S
 import Network.HTTP.Client (
   BodyReader,
   Manager,
@@ -19,6 +20,7 @@ import Network.HTTP.Client (
   newManager,
   path,
   queryString,
+  redactHeaders,
   requestBody,
   requestHeaders,
   responseHeaders,
@@ -27,6 +29,7 @@ import Network.HTTP.Client (
  )
 import Network.HTTP.Client.Restricted (mkRestrictedManagerSettings)
 import Network.HTTP.Client.TLS (tlsManagerSettings)
+import Network.HTTP.Types (Header, HeaderName, hContentType)
 
 import Shared.Integration.Http.Common.SsrfProtection (buildAllowRules, ssrfRestriction)
 import Shared.Model.Config.ServerConfig hiding (requestBody, requestHeaders)
@@ -65,7 +68,19 @@ modifyRequest request = do
           { path = BS.pack . replace "//" "/" . BS.unpack . path $ request
           , requestHeaders = ("User-Agent", "wizard-http-client") : headersWithoutUA
           }
-  return updatedRequest
+  return . redactSensitiveHeaders $ updatedRequest
+
+redactSensitiveHeaders :: Request -> Request
+redactSensitiveHeaders request =
+  request {redactHeaders = redactHeaders request <> S.fromList (filter isSensitiveHeader (fmap fst (requestHeaders request)))}
+
+isSensitiveHeader :: HeaderName -> Bool
+isSensitiveHeader name = any (`BS.isInfixOf` CI.foldedCase name) ["auth", "token", "secret", "key", "cookie", "session", "password", "signature", "credential"]
+
+redactHeaderValue :: Header -> Header
+redactHeaderValue (name, value)
+  | isSensitiveHeader name = (name, "<REDACTED>")
+  | otherwise = (name, value)
 
 -- Logging happens here (and not in modifyRequest) because http-client invokes
 -- managerModifyRequest multiple times per HTTP call (for header/method discovery
@@ -89,12 +104,14 @@ logRequest logHttpClient request = do
   let h = BS.unpack . host $ request
   let p = BS.unpack . path $ request
   let q = BS.unpack . queryString $ request
-  let b =
-        case requestBody request of
-          RequestBodyLBS bytestring -> LBS.unpack bytestring
-          RequestBodyBS bytestring -> BS.unpack bytestring
-          _ -> "can't be shown"
-  let headers = show $ requestHeaders request
+  let b
+        | isFormRequest request = "<REDACTED>"
+        | otherwise =
+            case requestBody request of
+              RequestBodyLBS bytestring -> LBS.unpack bytestring
+              RequestBodyBS bytestring -> BS.unpack bytestring
+              _ -> "can't be shown"
+  let headers = show . fmap redactHeaderValue . requestHeaders $ request
   let mIdentity = getHeader "x-identity" request
   let mTraceUuid = getHeader "x-trace-uuid" request
   when
@@ -109,7 +126,7 @@ logRequest logHttpClient request = do
 logResponse :: Bool -> Response BodyReader -> IO ()
 logResponse logHttpClient response = do
   let status = responseStatus response
-  let headers = responseHeaders response
+  let headers = fmap redactHeaderValue . responseHeaders $ response
   let mIdentity = getHeader "x-identity" $ getOriginalRequest response
   let mTraceUuid = getHeader "x-trace-uuid" $ getOriginalRequest response
   when
@@ -122,6 +139,9 @@ logResponse logHttpClient response = do
 
 logMessage :: Maybe String -> Maybe String -> String -> IO ()
 logMessage mIdentity mTraceUuid msg = putStrLn (f' "[Debug] %s" [createLogRecord LevelDebug mIdentity mTraceUuid _CMP_HTTP_CLIENT msg])
+
+isFormRequest :: Request -> Bool
+isFormRequest = any (\(name, value) -> name == hContentType && "application/x-www-form-urlencoded" `BS.isPrefixOf` value) . requestHeaders
 
 getHeader :: String -> Request -> Maybe String
 getHeader headerName request =
