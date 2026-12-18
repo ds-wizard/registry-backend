@@ -56,6 +56,7 @@ data ServerConfigGeneral = ServerConfigGeneral
   , serverPort :: Int
   , secret :: String
   , rsaPrivateKey :: RSA.PrivateKey
+  , requireOwnRsaKey :: Bool
   , integrationConfig :: String
   , privacyUrl :: Maybe String
   , termsOfServiceUrl :: Maybe String

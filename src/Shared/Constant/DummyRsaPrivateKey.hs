@@ -5,6 +5,12 @@ import Data.Maybe (fromJust)
 
 import Shared.Util.Crypto
 
+isTestRsaPrivateKey :: RSA.PrivateKey -> Bool
+isTestRsaPrivateKey privateKey = hashSHA256 (show . RSA.public_n . RSA.private_pub $ privateKey) == testRsaPrivateKeyFingerprint
+
+testRsaPrivateKeyFingerprint :: String
+testRsaPrivateKeyFingerprint = "aca4dd089d5018fd905c88abbc68a66760c743a85463ac5a9929299c012a5de7"
+
 dummyRsaPrivateKey :: RSA.PrivateKey
 dummyRsaPrivateKey =
   fromJust . readRSAPrivateKey $
