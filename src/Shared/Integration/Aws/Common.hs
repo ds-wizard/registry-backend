@@ -13,14 +13,17 @@ import Data.Int
 import qualified Data.Text as T
 import Data.Time
 import Data.Time.Clock.POSIX
-import Network.HTTP.Client (Manager)
+import Network.HTTP.Client (Manager, managerModifyRequest, newManager)
+import Network.HTTP.Client.TLS (tlsManagerSettings)
 
+import Shared.Integration.Http.Common.HttpClientFactory (redactSensitiveHeaders)
 import Shared.Model.Config.ServerConfig
 import Shared.Model.Context.RequestContext
 
 runAwsRequest :: String -> String -> String -> (AWSAuth.Env -> ResourceT IO response) -> IO response
 runAwsRequest awsAccessKeyId awsSecretAccessKey awsRegion function = do
-  envWithoutRegion <- AWS.newEnv (awsCredentials awsAccessKeyId awsSecretAccessKey)
+  manager <- newManager tlsManagerSettings {managerModifyRequest = return . redactSensitiveHeaders}
+  envWithoutRegion <- AWS.newEnvFromManager manager (awsCredentials awsAccessKeyId awsSecretAccessKey)
   let env = envWithoutRegion {AWS.region = AWS.Region' (T.pack awsRegion)}
   AWS.runResourceT (function env)
 
