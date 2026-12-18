@@ -50,6 +50,7 @@ defaultGeneral =
     , serverPort = 3000
     , secret = ""
     , rsaPrivateKey = undefined
+    , requireOwnRsaKey = False
     , integrationConfig = "config/wizard/integration.yml"
     , privacyUrl = Nothing
     , termsOfServiceUrl = Nothing

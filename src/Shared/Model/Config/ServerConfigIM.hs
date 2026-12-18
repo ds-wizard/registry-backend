@@ -1,11 +1,14 @@
 module Shared.Model.Config.ServerConfigIM where
 
+import Control.Monad (when)
 import Control.Monad.Reader (liftIO)
 import qualified Crypto.PubKey.RSA as RSA
 import qualified Data.ByteString.Char8 as BS
 import System.Environment (lookupEnv)
+import System.Exit (die)
 import Text.Read (readEither)
 
+import Shared.Constant.DummyRsaPrivateKey
 import Shared.Localization.Messages.Internal
 import Shared.Model.Config.ServerConfig
 import Shared.Util.Crypto
@@ -159,13 +162,14 @@ applyRSAPrivateKeyEnvVariable :: String -> RSA.PrivateKey -> (RSA.PrivateKey -> 
 applyRSAPrivateKeyEnvVariable envVariableName oldValue updateFn = do
   envVariable <- liftIO $ lookupEnv envVariableName
   case envVariable of
-    Just envVariable -> do
+    Just envVariable ->
       case readRSAPrivateKey . BS.pack $ envVariable of
         Just privateKey -> do
           print $ f' "Config: Applying env variable %s" [envVariableName]
           return . updateFn $ privateKey
-        Nothing -> do
-          print $ f' "Config: Failed to decode env variable '%s' with the value '%s'" [envVariableName, envVariable]
-          print _ERROR_SERVICE_CONFIG__VALIDATION_ENV_RSA_PRIVATE_KEY_FORMAT
-          return $ updateFn oldValue
+        Nothing -> die (f' "Config: %s" [_ERROR_SERVICE_CONFIG__VALIDATION_ENV_RSA_PRIVATE_KEY_FORMAT envVariableName])
     Nothing -> return $ updateFn oldValue
+
+warnTestRsaPrivateKey :: RSA.PrivateKey -> IO ()
+warnTestRsaPrivateKey privateKey =
+  when (isTestRsaPrivateKey privateKey) (print $ f' "Config: Warning: %s" [_WARNING_SERVICE_CONFIG__TEST_RSA_PRIVATE_KEY])

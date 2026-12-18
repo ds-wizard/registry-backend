@@ -28,6 +28,15 @@ validateGeneralRsaPrivateKey config =
     then Left . GeneralServerError $ _ERROR_SERVICE_CONFIG__VALIDATION_RSA_PRIVATE_KEY_FORMAT
     else Right config
 
+validateOwnRsaPrivateKey
+  :: (HasField "general" serverConfig serverConfigGeneral, HasField "rsaPrivateKey" serverConfigGeneral RSA.PrivateKey, HasField "requireOwnRsaKey" serverConfigGeneral Bool)
+  => serverConfig
+  -> Either AppError serverConfig
+validateOwnRsaPrivateKey config
+  | config.general.requireOwnRsaKey && isTestRsaPrivateKey config.general.rsaPrivateKey =
+      Left . GeneralServerError $ _ERROR_SERVICE_CONFIG__VALIDATION_REQUIRED_OWN_RSA_PRIVATE_KEY
+  | otherwise = Right config
+
 validateDatabaseMaxConnections
   :: HasField "database" serverConfig ServerConfigDatabase
   => serverConfig

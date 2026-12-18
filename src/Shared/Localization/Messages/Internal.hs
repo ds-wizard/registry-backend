@@ -56,7 +56,14 @@ _ERROR_SERVICE_CONFIG__VALIDATION_DATABASE_MAX_CONNECTIONS =
 
 _ERROR_SERVICE_CONFIG__VALIDATION_CFG_RSA_PRIVATE_KEY_FORMAT = "Unable to load RSA private key from the following property 'general.rsaPrivateKey'"
 
-_ERROR_SERVICE_CONFIG__VALIDATION_ENV_RSA_PRIVATE_KEY_FORMAT = "Unable to load RSA private key from the env 'GENERAL_RSA_PRIVATE_KEY' variable"
+_ERROR_SERVICE_CONFIG__VALIDATION_ENV_RSA_PRIVATE_KEY_FORMAT envVariableName =
+  f' "Unable to load RSA private key from the env '%s' variable" [envVariableName]
+
+_ERROR_SERVICE_CONFIG__VALIDATION_REQUIRED_OWN_RSA_PRIVATE_KEY =
+  "Invalid configuration supplied: general.rsaPrivateKey is the public test key, which general.requireOwnRsaKey forbids"
+
+_WARNING_SERVICE_CONFIG__TEST_RSA_PRIVATE_KEY =
+  "general.rsaPrivateKey is the public test key, so anyone can sign a valid token; configure an own key (general.rsaPrivateKey or GENERAL_RSA_PRIVATE_KEY)"
 
 -- Dev
 _ERROR_SERVICE_DEV__INVALID_DEV_OPERATION_DEFINITIONS_OR_REQUEST =
