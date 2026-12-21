@@ -36,7 +36,7 @@ getWorkspaceBootstrap = do
 
 getBootstrapPlugins :: WizardRequestContextC s m => U.UUID -> m BootstrapPlugins
 getBootstrapPlugins tenantUuid = do
-  signedIn <- asks (isJust . (.currentUser'))
+  signedIn <- asks (\context -> isJust context.currentUser' && context.tenantUuid' == tenantUuid)
   plugins <- findPlugins tenantUuid
   pluginSettings <- findTenantPluginSettingValues tenantUuid
   return $ toBootstrapPlugins signedIn plugins pluginSettings
